@@ -2062,7 +2062,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v9.3</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v9.4</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -4602,6 +4602,7 @@
         <div class="detail-meta-item"><div class="detail-meta-label">Lease Start</div><div class="detail-meta-val">${formatDate(d.leaseStart)}</div></div>
         <div class="detail-meta-item"><div class="detail-meta-label">Lease End</div><div class="detail-meta-val">${formatDate(d.leaseEnd)}</div></div>
         <div class="detail-meta-item"><div class="detail-meta-label">Landlord</div><div class="detail-meta-val">${d.landlordId || d.landlordName ? `<button onclick="openLandlordPopup('${d.landlordId || ''}','${(d.landlordName || '').replace(/'/g, "\\'")}')" style="background:none;border:none;cursor:pointer;color:#fff;font-size:14px;font-weight:500;font-family:var(--font-body);padding:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,0.4);transition:text-decoration-color 0.15s;" onmouseover="this.style.textDecorationColor='rgba(255,255,255,0.9)'" onmouseout="this.style.textDecorationColor='rgba(255,255,255,0.4)'">${d.landlordName || '—'}</button>` : '—'}</div></div>
+        ${(() => { const p = dealPayee(d); return p.name && p.source !== 'landlord name' ? `<div class="detail-meta-item"><div class="detail-meta-label">Checks Payable To</div><div class="detail-meta-val" title="${keysEsc(p.source)}">${keysEsc(p.name)}<div style="font-size:11px;opacity:0.6;font-weight:400;">${keysEsc(p.source)}</div></div></div>` : ''; })()}
         <div class="detail-meta-item"><div class="detail-meta-label">Agent</div><div class="detail-meta-val">${d.agentName || '—'}</div></div>
         <div class="detail-meta-item"><div class="detail-meta-label">Commission</div><div class="detail-meta-val">${formatCur(d.commission)}</div></div>
         <div class="detail-meta-item"><div class="detail-meta-label">Created</div><div class="detail-meta-val" style="color:rgba(255,255,255,0.75);">${d.created ? new Date(d.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</div></div>
@@ -5098,7 +5099,10 @@
     <div class="form-group"><label>Email</label><input type="email" id="of-email"></div>
     <div class="form-group"><label>Phone</label><input type="tel" id="of-phone"></div>
     <div class="form-group full"><label>Notes</label><textarea id="of-notes"></textarea></div>
-    <div class="form-group full"><label>Key/Move-in Instructions</label><textarea id="of-movein" placeholder="Generic key pickup / move-in instructions for this management company. Shown on the Key Instructions tab and used in the key instructions email."></textarea></div></div>`},
+    <div class="form-group full"><label>Key/Move-in Instructions</label><textarea id="of-movein" placeholder="Generic key pickup / move-in instructions for this management company. Shown on the Key Instructions tab and used in the key instructions email."></textarea></div>
+    <div class="form-group full"><label>Checks Payable To (default)</label><input type="text" id="of-payable" placeholder="Leave blank if checks are payable to the landlord name above"></div>
+    <div class="form-group full"><label>Building Rules</label><textarea id="of-buildings" style="min-height:110px;font-family:monospace;font-size:12px;" placeholder="One building per line:&#10;street | payable to | building contact | move-in text (optional)&#10;111 Norway St | 111 Norway Realty Trust | Superintendent: Dario 617-970-5582 |"></textarea>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Matched on the start of the deal address (number + street). A building rule wins over the default payee and the landlord's move-in text.</div></div></div>`},
       agent: {
         title: 'Agent', fields: `<div class="form-2col">
     <div class="form-group full"><label>Name</label><input type="text" id="of-name"></div>
@@ -5126,7 +5130,7 @@
       if (type === 'address') { sf('of-street1', rec.street1); sf('of-street2', rec.street2); sf('of-city', rec.city); sf('of-state', rec.state); sf('of-zip', rec.zip); sf('of-rent', rec.rent); sf('of-beds', rec.beds); sf('of-baths', rec.baths); }
       if (type === 'agent') { sf('of-name', rec.name); sf('of-email', rec.email); sf('of-phone', rec.phone); sf('of-notes', rec.notes); }
       // landlord kept separate from agent: it carries moveInInstructions, which a shared branch would drop
-      if (type === 'landlord') { sf('of-name', rec.name); sf('of-email', rec.email); sf('of-phone', rec.phone); sf('of-notes', rec.notes); sf('of-movein', rec.moveInInstructions); }
+      if (type === 'landlord') { sf('of-name', rec.name); sf('of-email', rec.email); sf('of-phone', rec.phone); sf('of-notes', rec.notes); sf('of-movein', rec.moveInInstructions); sf('of-payable', rec.payableTo); sf('of-buildings', serializeBuildingRules(rec.buildings)); }
     }
     function closeObjModal() { document.getElementById('obj-overlay').classList.remove('open'); objModalFromDD = false; }
     async function saveObjModal() {
@@ -5140,7 +5144,8 @@
       if (type === 'address') { rec.street1 = gf('of-street1'); rec.street2 = gf('of-street2'); rec.city = gf('of-city'); rec.state = gf('of-state'); rec.zip = gf('of-zip'); rec.rent = gf('of-rent'); rec.beds = gf('of-beds'); rec.baths = gf('of-baths'); }
       if (type === 'agent') { rec.name = gf('of-name'); rec.email = gf('of-email'); rec.phone = gf('of-phone'); rec.notes = gf('of-notes'); }
       // rec is rebuilt from scratch on every save, so landlord MUST carry moveInInstructions here or it is wiped
-      if (type === 'landlord') { rec.name = gf('of-name'); rec.email = gf('of-email'); rec.phone = gf('of-phone'); rec.notes = gf('of-notes'); rec.moveInInstructions = gf('of-movein'); }
+      // v9.4: payableTo + buildings carried the same way, or a landlord edit wipes the building rules
+      if (type === 'landlord') { rec.name = gf('of-name'); rec.email = gf('of-email'); rec.phone = gf('of-phone'); rec.notes = gf('of-notes'); rec.moveInInstructions = gf('of-movein'); rec.payableTo = gf('of-payable'); rec.buildings = parseBuildingRules(gf('of-buildings')); }
       const key = type === 'address' ? 'addresses' : type + 's';
       if (editingObjId) db[key] = db[key].map(x => x.id === editingObjId ? rec : x);
       else db[key].push(rec);
@@ -6112,6 +6117,8 @@
       ${l.email ? `<div style="display:flex;gap:12px;"><span style="color:var(--muted);min-width:60px;">Email</span><a href="mailto:${l.email}" style="color:#000;text-decoration:underline;">${l.email}</a></div>` : ''}
       ${l.phone ? `<div style="display:flex;gap:12px;"><span style="color:var(--muted);min-width:60px;">Phone</span><a href="tel:${l.phone}" style="color:#000;">${l.phone}</a></div>` : ''}
       ${l.notes ? `<div style="display:flex;gap:12px;"><span style="color:var(--muted);min-width:60px;flex-shrink:0;">Notes</span><span style="max-height:160px;overflow-y:auto;white-space:pre-wrap;">${l.notes}</span></div>` : ''}
+      ${(l.payableTo || '').trim() ? `<div style="display:flex;gap:12px;"><span style="color:var(--muted);min-width:60px;flex-shrink:0;">Payable To</span><span>${keysEsc(l.payableTo)}</span></div>` : ''}
+      ${Array.isArray(l.buildings) && l.buildings.length ? `<div style="display:flex;gap:12px;"><span style="color:var(--muted);min-width:60px;flex-shrink:0;">Buildings</span><span style="max-height:160px;overflow-y:auto;white-space:pre-wrap;font-size:12.5px;">${l.buildings.filter(b => b && b.street).map(b => keysEsc(b.street + (b.payableTo ? ' → ' + b.payableTo : '') + (b.contact ? ' · ' + b.contact : ''))).join('\n')}</span></div>` : ''}
       ${l.moveInInstructions ? `<div style="display:flex;gap:12px;"><span style="color:var(--muted);min-width:60px;flex-shrink:0;">Key/Move-in</span><span style="max-height:160px;overflow-y:auto;white-space:pre-wrap;">${l.moveInInstructions}</span></div>` : ''}
       ${!l.email && !l.phone && !l.notes ? '<p style="color:var(--muted);font-size:13px;">No contact info on file.</p>' : ''}
       <div style="margin-top:4px;padding-top:10px;border-top:1px solid var(--border);">
@@ -7262,6 +7269,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       const greeting = clientFirstNames.length ? clientFirstNames.join(' & ') : 'there';
       const address = resolveDealAddress(deal);
       const landlord = deal.landlordName || '___________';
+      const payee = dealPayee(deal).name || landlord;
 
       let stepsPlain = '';
       let stepsHtml = '';
@@ -7289,16 +7297,16 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       const remainingLinesPlain = [];
       const remainingLinesHtml = [];
       if (isOutstanding(deal.secdepNeeded, deal.secdepReceived)) {
-        remainingLinesPlain.push('Security Deposit – ' + formatCurrency(deal.secdepNeeded) + '\nDUE DATE: ' + formatEmailDate(deal.secdepDue) + '\nPlease make cashier\'s check or money order payable to ' + landlord);
-        remainingLinesHtml.push('<b>Security Deposit – ' + formatCurrency(deal.secdepNeeded) + '</b><br><b>Due Date: ' + formatEmailDate(deal.secdepDue) + '</b><br>Please make cashier\'s check or money order payable to ' + landlord);
+        remainingLinesPlain.push('Security Deposit – ' + formatCurrency(deal.secdepNeeded) + '\nDUE DATE: ' + formatEmailDate(deal.secdepDue) + '\nPlease make cashier\'s check or money order payable to ' + payee);
+        remainingLinesHtml.push('<b>Security Deposit – ' + formatCurrency(deal.secdepNeeded) + '</b><br><b>Due Date: ' + formatEmailDate(deal.secdepDue) + '</b><br>Please make cashier\'s check or money order payable to ' + payee);
       }
       if (isOutstanding(deal.lmrNeeded, deal.lmrReceived)) {
-        remainingLinesPlain.push('Last Month\'s Rent – ' + formatCurrency(deal.lmrNeeded) + '\nDUE DATE: ' + formatEmailDate(deal.lmrDue) + '\nPlease make cashier\'s check or money order payable to ' + landlord);
-        remainingLinesHtml.push('<b>Last Month\'s Rent – ' + formatCurrency(deal.lmrNeeded) + '</b><br><b>Due Date: ' + formatEmailDate(deal.lmrDue) + '</b><br>Please make cashier\'s check or money order payable to ' + landlord);
+        remainingLinesPlain.push('Last Month\'s Rent – ' + formatCurrency(deal.lmrNeeded) + '\nDUE DATE: ' + formatEmailDate(deal.lmrDue) + '\nPlease make cashier\'s check or money order payable to ' + payee);
+        remainingLinesHtml.push('<b>Last Month\'s Rent – ' + formatCurrency(deal.lmrNeeded) + '</b><br><b>Due Date: ' + formatEmailDate(deal.lmrDue) + '</b><br>Please make cashier\'s check or money order payable to ' + payee);
       }
       if (isOutstanding(deal.keyfeeNeeded, deal.keyfeeReceived)) {
-        remainingLinesPlain.push('Key Deposit – ' + formatCurrency(deal.keyfeeNeeded) + '\nDUE DATE: ' + formatEmailDate(deal.keyfeeDue) + '\nPlease make cashier\'s check or money order payable to ' + landlord);
-        remainingLinesHtml.push('<b>Key Deposit – ' + formatCurrency(deal.keyfeeNeeded) + '</b><br><b>Due Date: ' + formatEmailDate(deal.keyfeeDue) + '</b><br>Please make cashier\'s check or money order payable to ' + landlord);
+        remainingLinesPlain.push('Key Deposit – ' + formatCurrency(deal.keyfeeNeeded) + '\nDUE DATE: ' + formatEmailDate(deal.keyfeeDue) + '\nPlease make cashier\'s check or money order payable to ' + payee);
+        remainingLinesHtml.push('<b>Key Deposit – ' + formatCurrency(deal.keyfeeNeeded) + '</b><br><b>Due Date: ' + formatEmailDate(deal.keyfeeDue) + '</b><br>Please make cashier\'s check or money order payable to ' + payee);
       }
 
       if (remainingLinesPlain.length) {
@@ -7523,6 +7531,53 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
         if (matches.length) return matches.find(x => x.id === deal.landlordId) || matches[0];
       }
       return (deal.landlordId ? db.landlords.find(x => x.id === deal.landlordId) : null) || null;
+    }
+
+    // ── v9.4 Building rules ──
+    // landlords.buildings = [{ street, payableTo, contact, moveIn }]. One landlord can own
+    // several buildings under different entities (State Financial: one trust per building),
+    // so the payee and the superintendent depend on the deal address, not the landlord name.
+    function normAddr(s) {
+      const MAP = { street: 'st', avenue: 'ave', av: 'ave', drive: 'dr', road: 'rd', place: 'pl', square: 'sq',
+        terrace: 'ter', court: 'ct', lane: 'ln', boulevard: 'blvd', parkway: 'pkwy', highway: 'hwy',
+        east: 'e', west: 'w', north: 'n', south: 's', commonwealth: 'comm' };
+      return String(s || '').toLowerCase().replace(/[.,#]/g, ' ').split(/\s+/).filter(Boolean)
+        .map(w => MAP[w] || w).join(' ');
+    }
+    function parseBuildingRules(text) {
+      return String(text || '').split('\n').map(line => line.split('|').map(x => x.trim()))
+        .filter(parts => parts[0])
+        // A literal "\n" in the textarea stands for a line break, so multi-line move-in text
+        // survives the one-line-per-rule format (serializeBuildingRules writes it that way).
+        .map(parts => parts.map(x => x.replace(/\\n/g, '\n')))
+        .map(parts => ({ street: parts[0], payableTo: parts[1] || '', contact: parts[2] || '', moveIn: parts.slice(3).join(' | ').trim() }));
+    }
+    function serializeBuildingRules(rules) {
+      return (Array.isArray(rules) ? rules : []).filter(r => r && r.street).map(r =>
+        [r.street, r.payableTo || '', r.contact || '', r.moveIn || ''].map(x => String(x).replace(/\r?\n/g, '\\n'))
+          .join(' | ').replace(/(\s\|\s*)+$/, '')).join('\n');
+    }
+    // Longest street wins, so "220 Hanover St" never matches a rule for "22 Hanover St".
+    // The rule must match whole words: "22 hanover" + " " is not a prefix of "220 hanover ...".
+    function buildingRuleForDeal(deal, landlord) {
+      const rules = landlord && Array.isArray(landlord.buildings) ? landlord.buildings : [];
+      if (!rules.length || !deal) return null;
+      const addr = normAddr(resolveDealAddress(deal)) + ' ';
+      let best = null;
+      rules.filter(r => r && r.street).forEach(r => {
+        const key = normAddr(r.street);
+        if (key && addr.startsWith(key + ' ') && (!best || key.length > normAddr(best.street).length)) best = r;
+      });
+      return best;
+    }
+    // Payee precedence: building rule → landlord default → landlord name. A deal with no
+    // rule and no default returns exactly what every screen used before v9.4.
+    function dealPayee(deal) {
+      const landlord = landlordForDeal(deal);
+      const rule = buildingRuleForDeal(deal, landlord);
+      if (rule && rule.payableTo) return { name: rule.payableTo, source: 'building rule: ' + rule.street };
+      if (landlord && (landlord.payableTo || '').trim()) return { name: landlord.payableTo.trim(), source: 'landlord default' };
+      return { name: (deal && deal.landlordName) || '', source: 'landlord name' };
     }
 
     // Returns enriched rows ({deal, landlord, llName, addr}) sorted lease start → landlord
@@ -7836,18 +7891,22 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       const greetName = keysNameList(firstNames);
       const addr = resolveDealAddress(deal);
       const moveIn = deal.leaseStart ? formatDate(deal.leaseStart) : '';
-      const instr = (landlord.moveInInstructions || '').trim();
+      const rule = buildingRuleForDeal(deal, landlord);
+      const instr = ((rule && rule.moveIn) || landlord.moveInInstructions || '').trim();
+      const contact = rule && rule.contact ? rule.contact.trim() : '';
       const notes = (deal.keyNotes || '').trim();
 
       let plain = 'Hi ' + greetName + ',\n\n';
       plain += 'Here are your key pickup and move-in instructions for ' + addr + (moveIn ? ' (move-in ' + moveIn + ')' : '') + '.\n\n';
       plain += instr + '\n';
+      if (contact) plain += '\n' + contact + '\n';
       if (notes) plain += '\nAdditional notes for your move-in:\n' + notes + '\n';
       plain += '\nPlease reach out if you have any questions.\n\nBest,\nNew Wave Boston Real Estate\n617-259-1760';
 
       let html = '<p>Hi ' + keysEsc(greetName) + ',</p>';
       html += '<p>Here are your key pickup and move-in instructions for <b>' + keysEsc(addr) + '</b>' + (moveIn ? ' (move-in ' + keysEsc(moveIn) + ')' : '') + '.</p>';
       html += '<p style="white-space:pre-wrap;">' + keysEsc(instr) + '</p>';
+      if (contact) html += '<p style="white-space:pre-wrap;">' + keysEsc(contact) + '</p>';
       if (notes) html += '<p><b>Additional notes for your move-in:</b><br><span style="white-space:pre-wrap;">' + keysEsc(notes) + '</span></p>';
       html += '<p>Please reach out if you have any questions.</p><p>Best,<br>New Wave Boston Real Estate<br>617-259-1760</p>';
       return { plain: plain, html: html };
@@ -7857,7 +7916,8 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       const deal = db.deals.find(d => d.id === dealId);
       if (!deal) return;
       const landlord = landlordForDeal(deal);
-      if (!landlord || !(landlord.moveInInstructions || '').trim()) {
+      const kRule = buildingRuleForDeal(deal, landlord);
+      if (!landlord || !((landlord.moveInInstructions || '').trim() || (kRule && (kRule.moveIn || '').trim()))) {
         alert('No key/move-in instructions on file for ' + (deal.landlordName || 'this landlord') + '.\n\nAdd them on the landlord record first — click the landlord name in the table.');
         return;
       }
@@ -8274,7 +8334,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
     let checkRowId = 0;
 
     function blankCheckRow(deal) {
-      const landlord = (deal && deal.landlordName) || '';
+      const landlord = deal ? dealPayee(deal).name : '';
       // autoPayable/autoAmount remember what WE filled in, so a later deal change can
       // replace those values without touching anything typed by hand.
       return {
@@ -8404,7 +8464,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
     // it's blank or still holds that value, and left alone when it was typed by hand.
     function onCheckDealPicked() {
       const deal = currentCheckDeal();
-      const landlord = (deal && deal.landlordName) || '';
+      const landlord = deal ? dealPayee(deal).name : '';
       const types = collectedMemoTypes(deal);
       checkRows.forEach(r => {
         if (!String(r.payableTo).trim() || String(r.payableTo).trim() === r.autoPayable) {
