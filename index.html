@@ -36,9 +36,6 @@
       --zero-bg: #f8f9fa;
       --table-head: #eef2f5; --row-line: #eceef0; --row-hover: #f8fafb; --btn-line: #d6d5d0;
       --danger-text: #a32b22; --orange-bg: #fde8dc; --orange-text: #9c4114;
-      --stage0-bg: #fdf0d9; --stage0-text: #8a5800; --stage0-dot: #e39a12;
-      --stage1-bg: #e2f4ea; --stage1-text: #17703f; --stage1-dot: #2ea36a;
-      --stage2-bg: #173950; --stage2-text: #fff; --stage2-dot: #7fa2c2;
       --text: #3d3d3d;
       --text-2: #3b4a57;
       --muted: #6f7780;
@@ -667,35 +664,18 @@
       color: var(--warning);
     }
 
-    .badge-stage-0 {
-      background: var(--stage0-bg);
-      color: var(--stage0-text);
-    }
+    /* Stage tags: colors come inline from STAGE_PALETTE (see stageTag). */
+    /* Settings page: a disabled button must look disabled (Remove, the arrows at the ends, Save). */
+    #page-settings .btn:disabled { opacity: .4; cursor: not-allowed; }
 
-    /* Approved Deal */
-    .badge-stage-1 {
-      background: var(--stage1-bg);
-      color: var(--stage1-text);
-    }
-
-    /* Ready For Keys */
-    .badge-stage-2 {
-      background: var(--stage2-bg);
-      color: var(--stage2-text);
-    }
-
-    /* Closed */
-
-    .badge-stage-0::before, .badge-stage-1::before, .badge-stage-2::before {
+    .badge-stage::before {
       content: "";
       width: 6px;
       height: 6px;
       border-radius: 50%;
       flex: none;
+      background: var(--dot);
     }
-    .badge-stage-0::before { background: var(--stage0-dot); }
-    .badge-stage-1::before { background: var(--stage1-dot); }
-    .badge-stage-2::before { background: var(--stage2-dot); }
 
     /* Row buttons: scoped to tables so buttons elsewhere are untouched. */
     table .btn-sm, td .btn {
@@ -754,19 +734,10 @@
       font-weight: 600;
     }
 
-    .stage-step.stage-0.active-stage {
-      background: var(--stage0-bg);
-      color: var(--stage0-text);
-    }
-
-    .stage-step.stage-1.active-stage {
-      background: var(--stage1-bg);
-      color: var(--stage1-text);
-    }
-
-    .stage-step.stage-2.active-stage {
-      background: var(--stage2-bg);
-      color: var(--stage2-text);
+    /* Active colors come from per-step custom properties set in renderStageSelector(). */
+    .stage-step.active-stage {
+      background: var(--s-bg);
+      color: var(--s-text);
     }
 
     .stage-step.done-stage {
@@ -784,10 +755,8 @@
       border-radius: 50%;
       background: currentColor;
     }
-    /* Stage colors match the stage tags: amber, green, solid navy. */
-    .stage-step.stage-0.active-stage .stage-dot { background: var(--stage0-dot); }
-    .stage-step.stage-1.active-stage .stage-dot { background: var(--stage1-dot); }
-    .stage-step.stage-2.active-stage .stage-dot { background: var(--stage2-dot); }
+    /* Stage colors match the stage tags. */
+    .stage-step.active-stage .stage-dot { background: var(--s-dot); }
 
     /* PAYMENTS/DELIVERY TABLE EXTRAS */
     .payment-row-warn td {
@@ -2296,7 +2265,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.0</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.1</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -2395,6 +2364,15 @@
               </svg>
               Edit Requests
               <span id="requests-badge" style="margin-left:auto;display:none;"></span>
+            </button>
+            <button class="hamburger-item" id="nav-settings" data-page="settings"
+              onclick="showPage('settings',document.querySelector('[data-page=settings]'));toggleHamburger()"
+              style="display:none;">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              Settings
             </button>
           </div>
         </div>
@@ -3177,6 +3155,45 @@
         </div>
       </div>
 
+      <div class="page" id="page-settings">
+        <div class="page-hdr">
+          <div>
+            <div class="page-title">Settings</div>
+            <div class="page-subtitle">Deal stages: names, colors, order and the automatic rule.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="padding:16px 14px 12px;">
+            <div style="font-family:var(--font-head);font-size:15px;margin-bottom:2px;">Deal stages</div>
+          </div>
+          <div id="settings-notice" style="display:none;padding:0 14px 12px;font-size:13px;color:var(--danger-text);"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:84px;">Order</th>
+                  <th>Preview</th>
+                  <th>Name</th>
+                  <th>Color</th>
+                  <th>Job</th>
+                  <th>Deals</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="settings-stages-tbody"></tbody>
+            </table>
+          </div>
+          <div style="padding:10px 14px 0;font-size:12.5px;color:var(--muted);">Start: where new deals begin. Auto: ready: where a deal moves when every payment is in and every item is delivered. Final: set by hand; the automatic rule never moves a deal out of it. Deals in other stages stay where you put them.</div>
+          <div id="settings-error" style="padding:8px 14px 0;font-size:13px;color:var(--danger-text);min-height:18px;"></div>
+          <div style="display:flex;align-items:center;gap:8px;padding:12px 14px 16px;">
+            <button class="btn btn-outline" onclick="settingsAdd()">+ Add stage</button>
+            <span style="margin-left:auto;display:flex;gap:8px;">
+              <button class="btn btn-ghost" id="settings-discard" onclick="settingsDiscard()">Discard</button>
+              <button class="btn btn-primary" id="settings-save" onclick="saveStageSettings()" disabled>Save changes</button>
+            </span>
+          </div>
+        </div>
+      </div>
 
     </div><!-- /main -->
 
@@ -3231,17 +3248,7 @@
             <div class="section-title" style="margin-bottom:0;">Deal Stage</div><span
               style="font-size:11.5px;color:var(--muted);">Auto-updates · click to override</span>
           </div>
-          <div class="stage-bar" id="modal-stage-bar">
-            <div class="stage-step stage-0 active-stage" onclick="setStage(0)">
-              <div class="stage-dot"></div>Approved Deal
-            </div>
-            <div class="stage-step stage-1" onclick="setStage(1)">
-              <div class="stage-dot"></div>Ready For Keys
-            </div>
-            <div class="stage-step stage-2" onclick="setStage(2)">
-              <div class="stage-dot"></div>Closed
-            </div>
-          </div>
+          <div class="stage-bar" id="modal-stage-bar"></div>
           <input type="hidden" id="df-stage" value="0">
         </div>
         <div class="form-section">
@@ -4204,6 +4211,23 @@
           console.warn('Failed to load', table, e);
         }
       }
+      // Deal stages live in app_settings, outside the table loop: a missing table must not break the load.
+      try {
+        const { data, error } = await sb.from('app_settings').select('value,updated_at').eq('key', 'stages');
+        if (error) throw error;
+        settingsTableOk = true;
+        const row = Array.isArray(data) ? data[0] : data;
+        settingsStagesUpdatedAt = row ? (row.updated_at || null) : null;
+        if (row) {
+          const list = row.value && row.value.stages;
+          if (validStages(list)) STAGES = list.map(s => ({ id: s.id, name: s.name.trim(), color: s.color, role: s.role || null }));
+          else console.warn('app_settings stages row is invalid; using built-in stages');
+        }
+      } catch (e) {
+        settingsTableOk = false;
+        settingsStagesUpdatedAt = null;
+        console.warn('Failed to load app_settings; using built-in stages', e);
+      }
     }
 
     // ── SAVE / DELETE ──
@@ -4248,7 +4272,86 @@
     // ══════════════════════════════════════
     // STAGE LOGIC
     // ══════════════════════════════════════
-    const STAGE_NAMES = ['Approved Deal', 'Ready For Keys', 'Closed'];
+    // Stage palette: fixed presets so tags stay readable. Keys are stored in settings.
+    const STAGE_PALETTE = {
+      amber:  { bg: '#fdf0d9', text: '#8a5800', dot: '#e39a12' },
+      green:  { bg: '#e2f4ea', text: '#17703f', dot: '#2ea36a' },
+      navy:   { bg: '#173950', text: '#fff',    dot: '#7fa2c2' },
+      blue:   { bg: '#e3effc', text: '#1a5fb4', dot: '#3b82d6' },
+      purple: { bg: '#efe9fb', text: '#5b3aa6', dot: '#8b6ad9' },
+      gray:   { bg: '#f1f3f5', text: '#59636c', dot: '#9aa3ab' },
+    };
+    // id = permanent (stored in deals.stage); order = array order; role: 'start' | 'ready' | 'final' | null.
+    const DEFAULT_STAGES = [
+      { id: 0, name: 'Approved Deal',  color: 'amber', role: 'start' },
+      { id: 1, name: 'Ready For Keys', color: 'green', role: 'ready' },
+      { id: 2, name: 'Closed',         color: 'navy',  role: 'final' },
+    ];
+    let STAGES = DEFAULT_STAGES.map(s => ({ ...s }));
+    // Settings page state. settingsStagesUpdatedAt is the app_settings row's updated_at (null = no row);
+    // saveStageSettings() compares it to the live row to catch a concurrent edit.
+    let settingsDraft = null;
+    let settingsStagesUpdatedAt = null;
+    let settingsTableOk = true;
+    const STAGE_ROLES = ['start', 'ready', 'final'];
+    // Returns '' when the list is valid, else a short message for the user.
+    const stagesError = (list) => {
+      if (!Array.isArray(list) || list.length < 1 || list.length > 20) return 'Use between 1 and 20 stages.';
+      const ids = new Set(), names = new Set();
+      for (const s of list) {
+        if (!s || !Number.isInteger(s.id) || s.id < 0 || ids.has(s.id)) return 'Each stage needs a unique id.';
+        ids.add(s.id);
+        const nm = typeof s.name === 'string' ? s.name.trim() : '';
+        if (!nm) return 'Every stage needs a name.';
+        if (nm.length > 40) return 'Stage names can have at most 40 characters.';
+        if (names.has(nm.toLowerCase())) return 'Two stages have the same name: ' + nm + '.';
+        names.add(nm.toLowerCase());
+        if (!Object.prototype.hasOwnProperty.call(STAGE_PALETTE, s.color)) return 'Pick a color for every stage.';
+        if (s.role !== null && s.role !== undefined && !STAGE_ROLES.includes(s.role)) return 'Unknown job on stage ' + nm + '.';
+      }
+      const n = (r) => list.filter(s => s.role === r).length;
+      if (n('start') !== 1) return 'One stage must have the job Start.';
+      if (n('final') !== 1) return 'One stage must have the job Final.';
+      if (n('ready') > 1) return 'Only one stage can have the job Auto: ready.';
+      return '';
+    };
+    const validStages = (list) => !stagesError(list);
+
+    const stageIdForRole = (role) => {
+      const s = STAGES.find(x => x.role === role);
+      if (s) return s.id;
+      if (role === 'start') return STAGES.length ? STAGES[0].id : 0;
+      if (role === 'final') return STAGES.length ? STAGES[STAGES.length - 1].id : 2;
+      return null;
+    };
+    // null / '' / undefined mean "no stage yet" and read as the start stage. Unknown ids never throw.
+    const stageById = (id) => {
+      const n = (id === null || id === undefined || id === '') ? stageIdForRole('start') : Number(id);
+      return STAGES.find(s => s.id === n) || { id: n, name: 'Stage ' + n, color: 'gray', role: null };
+    };
+    const dealStage = (d) => { return stageById(d && d.stage).id; };
+    const stageName = (id) => { return stageById(id).name; };
+    const stageColors = (id) => { return STAGE_PALETTE[stageById(id).color] || STAGE_PALETTE.gray; };
+    // Position in STAGES; an unknown id sorts last.
+    const stagePos = (id) => {
+      const n = stageById(id).id;
+      const i = STAGES.findIndex(s => s.id === n);
+      return i < 0 ? STAGES.length : i;
+    };
+    const isFinalStage = (id) => {
+      return id !== null && id !== undefined && id !== '' && Number(id) === stageIdForRole('final');
+    };
+    // Auto-staging may only move a deal that sits at the start or ready stage and is not set to final.
+    // Numeric compare on purpose: stageOverride is a TEXT column, so it can arrive as '2'.
+    const canAutoStage = (stage, override) => {
+      if (isFinalStage(override)) return false;
+      const cur = stageById(stage).id;
+      return cur === stageIdForRole('start') || cur === stageIdForRole('ready');
+    };
+    const stageTag = (id, extraClass = '') => {
+      const c = stageColors(id);
+      return `<span class="badge badge-stage ${extraClass}" style="background:${c.bg};color:${c.text};--dot:${c.dot};">${keysEsc(stageName(id))}</span>`;
+    };
 
     function computeAutoStage(d) {
       // Check all moving cost payments: fmr, broker, lmr, secdep, keyfee
@@ -4268,8 +4371,9 @@
       // Only move to Ready For Keys if there's at least some payment data
       const hasData = paymentPairs.some(([n]) => n && parseFloat(n) > 0);
 
-      if (hasData && allPaid && allDelivered) return 1; // Ready For Keys
-      return 0; // Approved Deal (default; Closed is manual only)
+      const ready = stageIdForRole('ready');
+      if (hasData && allPaid && allDelivered) return ready !== null ? ready : dealStage(d); // Ready stage
+      return stageIdForRole('start'); // Start stage (default; the final stage is manual only)
     }
 
     function hasMissingBrokerFee(d) {
@@ -4379,6 +4483,7 @@
       if (p === 'archived') renderArchivedTable();
       if (p === 'drafts') renderDraftsTable();
       if (p === 'requests') renderRequestsTable();
+      if (p === 'settings') { settingsDraft = STAGES.map(s => ({ ...s })); renderSettingsPage(); }
       if (!skipHash && location.hash !== '#' + p) history.pushState(null, '', '#' + p);
     }
 
@@ -4553,7 +4658,7 @@
           }
           if (f.field === 'landlord') match = (d.landlordName || '').toLowerCase() === val.toLowerCase();
           if (f.field === 'agent') match = (d.agentName || '').toLowerCase() === val.toLowerCase();
-          if (f.field === 'stage') match = String(d.stage || 0) === String(val);
+          if (f.field === 'stage') match = String(dealStage(d)) === String(val);
           if (f.field === 'payment') { const iss = getPaymentIssues(d); match = val === 'outstanding' ? iss.length > 0 : iss.length === 0; }
           if (f.field === 'duedate') {
             const payType = f.payType || 'any';
@@ -4574,7 +4679,7 @@
           else if (sortCol === 'name') { av = (a.name || '').toLowerCase(); bv = (b.name || '').toLowerCase(); }
           else if (sortCol === 'landlord') { av = (a.landlordName || '').toLowerCase(); bv = (b.landlordName || '').toLowerCase(); }
           else if (sortCol === 'agent') { av = (a.agentName || '').toLowerCase(); bv = (b.agentName || '').toLowerCase(); }
-          else if (sortCol === 'stage') { av = a.stage ?? 0; bv = b.stage ?? 0; }
+          else if (sortCol === 'stage') { av = stagePos(a.stage); bv = stagePos(b.stage); }
           else if (sortCol === 'payments') { av = getPaymentIssues(a).length; bv = getPaymentIssues(b).length; }
           else if (sortCol === 'lastUpdated') { av = a.lastUpdated || ''; bv = b.lastUpdated || ''; }
           if (av < bv) return sortDir === 'asc' ? -1 : 1;
@@ -4614,8 +4719,7 @@
         return;
       }
       tbody.innerHTML = rows.map(d => {
-        const stage = d.stage || 0;
-        const stageCls = `badge-stage-${stage}`;
+        const stage = dealStage(d);
         const payIss = getPaymentIssues(d);
         const payCell = payIss.length
           ? payIss.map(p => `<span class="issue-tag payment" style="margin:2px 2px 2px 0;display:inline-block;">${p}</span>`).join('')
@@ -4631,7 +4735,7 @@
       <td style="font-weight:500;">${d.name || '—'}</td>
       <td>${d.landlordName || '—'}</td>
       <td>${d.agentName || '—'}</td>
-      <td><span class="badge ${stageCls}">${STAGE_NAMES[stage]}</span>${hasOpenReminder(d) ? `<div style="margin-top:5px;"><span class="issue-tag reminder">Reminder Set</span></div>` : ''}</td>
+      <td>${stageTag(stage)}${hasOpenReminder(d) ? `<div style="margin-top:5px;"><span class="issue-tag reminder">Reminder Set</span></div>` : ''}</td>
       <td style="max-width:220px;">${payCell}${checksPill}</td>
       <td style="white-space:nowrap;color:var(--muted);font-size:12px;">${relativeDate(d.lastUpdated)}</td>
       <td onclick="event.stopPropagation()" style="white-space:nowrap;">
@@ -4651,7 +4755,7 @@
       if (!rows.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-title">All caught up</div><div class="empty-line">No deal owes a payment or paperwork.</div></td></tr>`; return; }
       tbody.innerHTML = rows.map(d => {
         const issues = getPaymentIssues(d);
-        const stage = d.stage || 0;
+        const stage = dealStage(d);
         return `<tr onclick="openDealDetail('${d.id}')" style="cursor:pointer;">
       <td style="font-weight:500;text-decoration:underline;text-underline-offset:3px;">${d.name || '—'}</td>
       <td>${d.landlordName || '—'}</td>
@@ -4661,7 +4765,7 @@
           const isPaperwork = i === 'Cosigner Form' || i === 'Signed Lease';
           return `<span class="issue-tag ${isPaperwork ? 'delivery' : 'payment'}">${i}</span>`;
         }).join('')}</div></td>
-      <td><span class="badge badge-stage-${stage}">${STAGE_NAMES[stage]}</span></td>
+      <td>${stageTag(stage)}</td>
       <td onclick="event.stopPropagation()"><button class="btn btn-ghost btn-xs" onclick="editDeal('${d.id}')">Edit</button></td>
     </tr>`;
       }).join('');
@@ -4676,7 +4780,7 @@
       if (!rows.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-title">All caught up</div><div class="empty-line">Nothing is waiting for delivery.</div></td></tr>`; return; }
       tbody.innerHTML = rows.map(d => {
         const issues = getDeliveryIssues(d);
-        const stage = d.stage || 0;
+        const stage = dealStage(d);
         const deliverBtn = isAdmin() ? `<button class="btn btn-ghost btn-xs" style="margin-right:6px;" onclick="markAllDelivered('${d.id}')" title="Mark every pending delivery on this deal as delivered">Mark Delivered</button>` : '';
         return `<tr onclick="openDealDetail('${d.id}')" style="cursor:pointer;">
       <td style="font-weight:500;text-decoration:underline;text-underline-offset:3px;">${d.name || '—'}</td>
@@ -4684,7 +4788,7 @@
       <td>${d.agentName || '—'}</td>
       <td>${formatDate(d.leaseStart)}</td>
       <td><div class="issue-list">${issues.map(i => `<span class="issue-tag delivery">${i}</span>`).join('')}</div></td>
-      <td><span class="badge badge-stage-${stage}">${STAGE_NAMES[stage]}</span></td>
+      <td>${stageTag(stage)}</td>
       <td onclick="event.stopPropagation()" style="white-space:nowrap;">${deliverBtn}<button class="btn btn-ghost btn-xs" onclick="editDeal('${d.id}')">Edit</button></td>
     </tr>`;
       }).join('');
@@ -4733,8 +4837,9 @@
       // reliable: `stageOverride` is a TEXT column, so a deal read from Supabase carries the
       // STRING '2' and a `!== 2` number compare would miss it (the bug autoStage() still has,
       // flagged 2026-08-28), and older rows can sit at stage 2 with no override set at all.
-      // computeAutoStage() only ever returns 0 or 1, so either miss silently demotes a closed deal.
-      if (String(deal.stageOverride) !== '2' && String(deal.stage || 0) !== '2') deal.stage = computeAutoStage(deal);
+      // computeAutoStage() never returns the final stage, so either miss silently demotes a closed deal.
+      // canAutoStage() compares numerically, so '2' and 2 both count as Closed.
+      if (canAutoStage(deal.stage, deal.stageOverride)) deal.stage = computeAutoStage(deal);
       deal.lastUpdated = new Date().toISOString();
 
       // ⚠️ Upserted directly, NOT through saveRecord() — saveRecord() catches its own error and
@@ -4780,7 +4885,7 @@
       const el = document.getElementById('deal-detail-view');
       el.style.display = '';
       if (location.hash !== '#deal-' + id) history.pushState(null, '', '#deal-' + id);
-      const stage = d.stage || 0;
+      const stage = dealStage(d);
       const copyIconSvg = `<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
       const clientsHTML = (d.clients || []).map(c => {
         return `<span class="client-chip client-nav-chip" data-client-id="${c.id || ''}" title="View client record">${c.name}</span>`;
@@ -4896,8 +5001,9 @@
         </div></span>`;
       const _landlordBtn = d.landlordId || d.landlordName ? `<button class="deal-link" onclick="openLandlordPopup('${d.landlordId || ''}','${(d.landlordName || '').replace(/'/g, "\\'")}')">${d.landlordName || '—'}</button>` : '—';
       const _payee = (() => { const p = dealPayee(d); return p.name && p.source !== 'landlord name' ? `<div class="deal-fact"><div class="deal-fl">Checks payable to</div><div class="deal-fv" title="${keysEsc(p.source)}">${keysEsc(p.name)}<div class="deal-fsub">${keysEsc(p.source)}</div></div></div>` : ''; })();
-      const _stageDots = [0, 1, 2].map(i => `<span class="deal-bar" style="background:${i <= stage ? '#fff' : 'rgba(255,255,255,.25)'};"></span>`).join('');
-      const _later = STAGE_NAMES.slice(stage + 1).join(', ');
+      const _stagePos = stagePos(stage);
+      const _stageDots = STAGES.map((s, i) => `<span class="deal-bar" style="background:${i <= _stagePos ? '#fff' : 'rgba(255,255,255,.25)'};"></span>`).join('');
+      const _later = STAGES.slice(_stagePos + 1).map(s => keysEsc(s.name)).join(', ');
 
       // Attachments rail (admin add button; non-admins with nothing to act on get no rail)
       const sideHTML = (() => {
@@ -4963,13 +5069,13 @@
             <span class="deal-chip status">${d.status === 'active' ? 'Active' : 'Draft'}</span>
             ${payIssues.length ? `<span class="deal-chip"><i style="background:var(--danger);"></i>${payIssues.length} Payment${payIssues.length === 1 ? '' : `s`} Needed</span>` : ''}
             ${paperworkIssues.length ? `<span class="deal-chip"><i style="background:var(--danger);"></i>${paperworkIssues.length} Paperwork Needed</span>` : ''}
-            ${delIssues.length ? `<span class="deal-chip"><i style="background:var(--stage0-dot);"></i>${delIssues.length} Delivery Needed</span>` : ''}
+            ${delIssues.length ? `<span class="deal-chip"><i style="background:#e39a12;"></i>${delIssues.length} Delivery Needed</span>` : ''}
           </div>
         </div>
       </div>
       <div class="deal-meta">
         <span><span class="lbl">Lease</span>${formatDate(d.leaseStart)} → ${formatDate(d.leaseEnd)}</span>
-        <span class="deal-stage"><span class="lbl">Stage</span><span class="deal-stage-pill"><i style="background:var(--stage${stage}-dot);"></i>${STAGE_NAMES[stage]}</span><span class="deal-bars" aria-label="Step ${stage + 1} of 3">${_stageDots}</span>${_later ? `<span class="lbl">then ${_later}</span>` : ''}</span>
+        <span class="deal-stage"><span class="lbl">Stage</span><span class="deal-stage-pill"><i style="background:${stageColors(stage).dot};"></i>${keysEsc(stageName(stage))}</span><span class="deal-bars" aria-label="Step ${Math.min(_stagePos + 1, STAGES.length)} of ${STAGES.length}">${_stageDots}</span>${_later ? `<span class="lbl">then ${_later}</span>` : ''}</span>
       </div>
     </div>
     <div class="deal-body">
@@ -5035,6 +5141,7 @@
     let editingDealId = null, selectedClients = [], tempCosigners = [], stageOverride = null;
 
     function openDealModal(editId) {
+      renderStageSelector();
       editingDealId = editId || null; selectedClients = []; tempCosigners = []; stageOverride = null;
       document.getElementById('deal-modal-title').textContent = editId ? 'Edit Deal' : 'New Deal';
       const ids = ['df-address-id', 'df-landlord-id', 'df-agent-id', 'df-name', 'df-lease-start', 'df-lease-end',
@@ -5054,7 +5161,7 @@
       document.getElementById('cosigner-summary').innerHTML = '';
       document.getElementById('df-landlord-commission-required').checked = false;
       document.getElementById('landlord-commission-section').style.display = 'none';
-      setStage(0);
+      setStage(stageIdForRole('start'));
 
       if (editId) {
         const d = db.deals.find(x => x.id === editId); if (!d) return;
@@ -5081,7 +5188,7 @@
         if (parseInt(d.ncfNeeded || 0) > 0) { document.getElementById('cosigner-section').style.display = ''; renderCosignerSummary(); }
         // restore stage (could be user-overridden)
         stageOverride = d.stageOverride;
-        setStage(d.stage || 0);
+        setStage(dealStage(d));
       } else {
         const today = new Date().toISOString().slice(0, 10);
         setV('df-broker-due', today);
@@ -5112,13 +5219,31 @@
     }
 
     // ── STAGE ──
-    function setStage(n) {
-      stageOverride = n;
-      document.getElementById('df-stage').value = n;
+    // One step per stage, in STAGES order. Active colors come from the per-step custom properties.
+    const renderStageSelector = () => {
+      const bar = document.getElementById('modal-stage-bar');
+      if (!bar) return;
+      bar.innerHTML = STAGES.map(s => {
+        const c = stageColors(s.id);
+        return `<div class="stage-step stage-${s.id}" style="--s-bg:${c.bg};--s-text:${c.text};--s-dot:${c.dot};" onclick="setStage(${s.id})"><div class="stage-dot"></div>${keysEsc(s.name)}</div>`;
+      }).join('');
+      const cur = parseInt(document.getElementById('df-stage').value);
+      paintStageSelector(isNaN(cur) ? stageIdForRole('start') : cur);
+    };
+
+    // Steps are in STAGES order, so the element index is the stage position.
+    const paintStageSelector = (id) => {
+      const pos = stagePos(id);
       document.querySelectorAll('#modal-stage-bar .stage-step').forEach((el, i) => {
-        el.classList.toggle('active-stage', i === n);
-        el.classList.toggle('done-stage', i < n);
+        el.classList.toggle('active-stage', i === pos);
+        el.classList.toggle('done-stage', i < pos);
       });
+    };
+
+    function setStage(id) {
+      stageOverride = id;
+      document.getElementById('df-stage').value = id;
+      paintStageSelector(id);
     }
 
     function autoStage() {
@@ -5131,9 +5256,10 @@
         keyfeeNeeded: gv('df-keyfee-needed'), keyfeeReceived: gv('df-keyfee-received'), keyfeeDelivered: gv('df-keyfee-delivered'),
         ncfNeeded: gv('df-ncf-needed'), ncfDelivered: gv('df-ncf-delivered'),
         leaseReceived: gv('df-lease-received'), leaseDelivered: gv('df-lease-delivered'),
+        stage: gv('df-stage'),
       };
-      // Only auto-compute if user hasn't manually set Closed (stage 2)
-      if (stageOverride !== 2) {
+      // Only auto-compute if the deal sits at the start or ready stage and the user has not set the final stage.
+      if (canAutoStage(tmp.stage, stageOverride)) {
         const auto = computeAutoStage(tmp);
         setStage(auto);
       }
@@ -5149,7 +5275,8 @@
         alert('Please enter a Lease Start Date. It is required for an active deal — save as a draft if you do not have it yet.');
         return;
       }
-      const stage = parseInt(document.getElementById('df-stage').value) || 0;
+      const _stageNum = parseInt(document.getElementById('df-stage').value);
+      const stage = isNaN(_stageNum) ? stageIdForRole('start') : _stageNum;
       const deal = {
         id: editingDealId || ('d_' + Date.now()), status,
         stage, stageOverride: stageOverride,
@@ -5482,7 +5609,7 @@
         'NCF Needed', 'NCF Received', 'NCF Due', 'NCF Delivered',
         'Lease Received', 'Lease Delivered'];
       const rows = db.deals.map(d => [
-        d.name, d.status, STAGE_NAMES[d.stage || 0], formatDate(d.leaseStart), formatDate(d.leaseEnd),
+        d.name, d.status, stageName(dealStage(d)), formatDate(d.leaseStart), formatDate(d.leaseEnd),
         d.landlordName, d.agentName, d.commission, (d.clients || []).map(c => c.name).join('; '), d.addressDisplay,
         d.fmrNeeded, d.fmrReceived, formatDate(d.fmrDue), d.fmrDelivered,
         d.brokerNeeded, d.brokerReceived, formatDate(d.brokerDue),
@@ -5679,7 +5806,7 @@
         return `<select class="filter-input" onchange="updateFilterValue(${f.id}, this.value); applyFilters(); renderFilterChips();"><option value="">Any agent</option>${opts.map(o => `<option value="${o}" ${f.value === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
       }
       if (f.field === 'stage') {
-        return `<select class="filter-input" onchange="updateFilterValue(${f.id}, this.value); applyFilters(); renderFilterChips();"><option value="">Any stage</option><option value="0" ${f.value === '0' ? 'selected' : ''}>Approved Deal</option><option value="1" ${f.value === '1' ? 'selected' : ''}>Ready For Keys</option><option value="2" ${f.value === '2' ? 'selected' : ''}>Closed</option></select>`;
+        return `<select class="filter-input" onchange="updateFilterValue(${f.id}, this.value); applyFilters(); renderFilterChips();"><option value="">Any stage</option>${STAGES.map(s => `<option value="${s.id}" ${f.value === String(s.id) ? 'selected' : ''}>${keysEsc(s.name)}</option>`).join('')}</select>`;
       }
       if (f.field === 'payment') {
         return `<select class="filter-input" onchange="updateFilterValue(${f.id}, this.value); applyFilters(); renderFilterChips();"><option value="">Any status</option><option value="outstanding" ${f.value === 'outstanding' ? 'selected' : ''}>Has Outstanding</option><option value="paid" ${f.value === 'paid' ? 'selected' : ''}>All Paid</option></select>`;
@@ -5720,7 +5847,7 @@
         const fl = FILTER_FIELDS[f.field]?.label || f.field;
         let vl = f.value;
         if (f.field === 'lease') vl = formatDate(f.value);
-        if (f.field === 'stage') vl = ['Approved Deal', 'Ready For Keys', 'Closed'][parseInt(f.value)] || f.value;
+        if (f.field === 'stage') { const _st = STAGES.find(s => String(s.id) === String(f.value)); vl = _st ? _st.name : f.value; }
         if (f.field === 'payment') vl = f.value === 'outstanding' ? 'Has Outstanding' : 'All Paid';
         if (f.field === 'duedate') {
           const pt = PAY_TYPE_LABELS[f.payType || 'any'] || 'Any';
@@ -6456,7 +6583,7 @@
           ${clientDeals.map(d => `<tr style="border-bottom:1px solid var(--border);cursor:pointer;" onclick="openDealFromClient('${d.id}')">
             <td style="padding:9px 10px;font-weight:500;text-decoration:underline;text-underline-offset:3px;">${d.name || '—'}</td>
             <td style="padding:9px 10px;">${formatDate(d.leaseStart)}</td>
-            <td style="padding:9px 10px;"><span class="badge badge-stage-${d.stage || 0}">${STAGE_NAMES[d.stage || 0]}</span></td>
+            <td style="padding:9px 10px;">${stageTag(dealStage(d))}</td>
             <td style="padding:9px 10px;"><span class="badge" style="background:${d.status === 'draft' ? '#f1f3f5' : 'var(--success-soft)'};color:${d.status === 'draft' ? '#7d8790' : '#17703f'};">${d.status === 'draft' ? 'Draft' : 'Active'}</span></td>
           </tr>`).join('')}
         </tbody></table>`
@@ -6523,6 +6650,7 @@
       if (isAdmin()) {
         // Show all tabs including Edit Requests
         document.getElementById('nav-requests').style.display = '';
+        document.getElementById('nav-settings').style.display = '';
         // Writing checks is an office function. Agents are also RLS-limited to their own
         // deals, so their count would be a partial number presented as a total.
         document.getElementById('nav-checks').style.display = '';
@@ -6534,6 +6662,7 @@
       } else {
         // Agent: hide admin-only tabs
         document.getElementById('nav-requests').style.display = 'none';
+        document.getElementById('nav-settings').style.display = 'none';
         document.getElementById('nav-checks').style.display = 'none';
         document.getElementById('nav-invoices').style.display = 'none';
         // Reminders stay visible for agents: db.deals is filtered to their own deals just
@@ -7177,7 +7306,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
         tbody.innerHTML = `<tr class="empty-row"><td colspan="7">${q ? 'No deals match that search.' : 'No deals yet.'}</td></tr>`;
       } else {
         tbody.innerHTML = rows.map(d => {
-          const stage = parseInt(d.stage) || 0;
+          const stage = dealStage(d);
           const upcoming = isUpcoming(d);
           const statusBadge = d.status === 'draft'
             ? `<span class="badge badge-draft">Draft</span>`
@@ -7190,7 +7319,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       <td>${d.landlordName || '—'}</td>
       <td>${d.agentName || '—'}</td>
       <td>${statusBadge}</td>
-      <td><span class="badge badge-stage-${stage}">${STAGE_NAMES[stage]}</span></td>
+      <td>${stageTag(stage)}</td>
       <td onclick="event.stopPropagation()" style="white-space:nowrap;">
         <button class="btn btn-ghost btn-xs" onclick="editDeal('${d.id}')">Edit</button>
       </td>
@@ -7439,14 +7568,166 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
     // ══════════════════════════════════════
     // HASH-BASED PAGE NAVIGATION
     // ══════════════════════════════════════
-    const VALID_PAGES = ['dashboard', 'deals', 'payments', 'delivery', 'clients', 'addresses', 'landlords', 'agents', 'archived', 'drafts', 'requests', 'reminders', 'checks', 'keys', 'invoices'];
+    // ══════════════════════════════════════
+    // SETTINGS — deal stages (admin only)
+    // ══════════════════════════════════════
+    const settingsDirty = () => {
+      return !!settingsDraft && JSON.stringify(settingsDraft) !== JSON.stringify(STAGES);
+    };
+    const settingsDealCount = (id) => (db.deals || []).filter(d => dealStage(d) === id).length;
+    // Preview tag built from the draft, since stageTag() reads the saved STAGES.
+    const settingsPreviewTag = (s) => {
+      const c = STAGE_PALETTE[s.color] || STAGE_PALETTE.gray;
+      return `<span class="badge badge-stage" style="background:${c.bg};color:${c.text};--dot:${c.dot};">${keysEsc(s.name || ' ')}</span>`;
+    };
+    const SETTINGS_COLOR_LABELS = { amber: 'Amber', green: 'Green', navy: 'Navy', blue: 'Blue', purple: 'Purple', gray: 'Gray' };
+    const SETTINGS_ROLE_LABELS = [['', '(none)'], ['start', 'Start'], ['ready', 'Auto: ready'], ['final', 'Final']];
+
+    // Updates the error line and the Save / Discard buttons without touching the table (keeps input focus).
+    const paintSettingsStatus = () => {
+      const err = settingsDraft ? stagesError(settingsDraft) : '';
+      const dirty = settingsDirty();
+      const errEl = document.getElementById('settings-error');
+      if (errEl) errEl.textContent = err;
+      const save = document.getElementById('settings-save');
+      if (save) save.disabled = !dirty || !!err || !settingsTableOk;
+      const disc = document.getElementById('settings-discard');
+      if (disc) disc.disabled = !dirty;
+    };
+
+    function renderSettingsPage() {
+      const tb = document.getElementById('settings-stages-tbody');
+      if (!tb) return;
+      if (!settingsDraft) settingsDraft = STAGES.map(s => ({ ...s }));
+      const note = document.getElementById('settings-notice');
+      if (note) {
+        note.style.display = settingsTableOk ? 'none' : '';
+        note.textContent = settingsTableOk ? '' : 'Settings table not set up yet. Run supabase/02g-app-settings.sql in the Supabase SQL editor, then reload.';
+      }
+      const savedIds = new Set(STAGES.map(s => s.id));
+      tb.innerHTML = settingsDraft.map((s, i) => {
+        const n = settingsDealCount(s.id);
+        const saved = savedIds.has(s.id);
+        let why = '';
+        if (saved && n > 0) why = (n === 1 ? '1 deal uses this stage. Move it first.' : n + ' deals use this stage. Move them first.');
+        else if (saved && s.role) why = 'Give this job to another stage first.';
+        const colorOpts = Object.keys(STAGE_PALETTE).map(k => `<option value="${k}"${s.color === k ? ' selected' : ''}>${SETTINGS_COLOR_LABELS[k]}</option>`).join('');
+        const roleOpts = SETTINGS_ROLE_LABELS.map(([v, l]) => `<option value="${v}"${(s.role || '') === v ? ' selected' : ''}>${l}</option>`).join('');
+        return `<tr>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-ghost btn-sm" onclick="settingsMove(${i},-1)"${i === 0 ? ' disabled' : ''} aria-label="Move up">↑</button>
+            <button class="btn btn-ghost btn-sm" onclick="settingsMove(${i},1)"${i === settingsDraft.length - 1 ? ' disabled' : ''} aria-label="Move down">↓</button>
+          </td>
+          <td id="settings-tag-${i}">${settingsPreviewTag(s)}</td>
+          <td><input type="text" value="${keysEsc(s.name)}" maxlength="40" oninput="settingsName(${i},this.value)" aria-label="Stage name"></td>
+          <td><select onchange="settingsColor(${i},this.value)" aria-label="Stage color">${colorOpts}</select></td>
+          <td><select onchange="settingsRole(${i},this.value)" aria-label="Stage job">${roleOpts}</select></td>
+          <td>${n}</td>
+          <td><button class="btn btn-ghost btn-sm" style="color:var(--danger-text);" onclick="settingsRemove(${i})"${why ? ' disabled title="' + keysEsc(why) + '"' : ''}>Remove</button></td>
+        </tr>`;
+      }).join('');
+      paintSettingsStatus();
+    }
+
+    function settingsMove(i, dir) {
+      const j = i + dir;
+      if (!settingsDraft || j < 0 || j >= settingsDraft.length) return;
+      const t = settingsDraft[i]; settingsDraft[i] = settingsDraft[j]; settingsDraft[j] = t;
+      renderSettingsPage();
+    }
+    function settingsName(i, v) {
+      if (!settingsDraft || !settingsDraft[i]) return;
+      settingsDraft[i].name = v;
+      const el = document.getElementById('settings-tag-' + i);
+      if (el) el.innerHTML = settingsPreviewTag(settingsDraft[i]);
+      paintSettingsStatus();
+    }
+    function settingsColor(i, v) {
+      if (!settingsDraft || !settingsDraft[i] || !STAGE_PALETTE[v]) return;
+      settingsDraft[i].color = v;
+      const el = document.getElementById('settings-tag-' + i);
+      if (el) el.innerHTML = settingsPreviewTag(settingsDraft[i]);
+      paintSettingsStatus();
+    }
+    function settingsRole(i, v) {
+      if (!settingsDraft || !settingsDraft[i]) return;
+      const role = STAGE_ROLES.includes(v) ? v : null;
+      // A job lives on one stage: taking it here removes it from the stage that had it.
+      if (role) settingsDraft.forEach(s => { if (s.role === role) s.role = null; });
+      settingsDraft[i].role = role;
+      renderSettingsPage();
+    }
+    function settingsAdd() {
+      if (!settingsDraft) settingsDraft = STAGES.map(s => ({ ...s }));
+      // Never reuse an id: take the highest id seen in the saved stages, the draft, or any deal.
+      let max = -1;
+      STAGES.concat(settingsDraft).forEach(s => { if (s.id > max) max = s.id; });
+      (db.deals || []).forEach(d => {
+        const n = (d.stage === null || d.stage === undefined || d.stage === '') ? NaN : Number(d.stage);
+        if (Number.isInteger(n) && n > max) max = n;
+      });
+      settingsDraft.push({ id: max + 1, name: 'New stage', color: 'gray', role: null });
+      renderSettingsPage();
+    }
+    function settingsRemove(i) {
+      if (!settingsDraft || !settingsDraft[i]) return;
+      const s = settingsDraft[i];
+      if (STAGES.some(x => x.id === s.id) && (settingsDealCount(s.id) > 0 || s.role)) return;
+      settingsDraft.splice(i, 1);
+      renderSettingsPage();
+    }
+    function settingsDiscard() {
+      settingsDraft = STAGES.map(s => ({ ...s }));
+      renderSettingsPage();
+    }
+
+    async function saveStageSettings() {
+      if (!isAdmin() || !settingsDraft) return;
+      if (!settingsTableOk) { showToast('Settings table not set up yet.'); return; }
+      const err = stagesError(settingsDraft);
+      if (err) { showToast(err); return; }
+      const list = settingsDraft.map(s => ({ id: s.id, name: s.name.trim(), color: s.color, role: s.role || null }));
+      const save = document.getElementById('settings-save');
+      if (save) save.disabled = true;
+      try {
+        // Not saveRecord(): it swallows errors, and a silent failure here would look like a saved change.
+        const cur = await sb.from('app_settings').select('updated_at').eq('key', 'stages');
+        if (cur.error) throw cur.error;
+        const curRow = Array.isArray(cur.data) ? cur.data[0] : cur.data;
+        const liveAt = curRow ? (curRow.updated_at || null) : null;
+        // Compare as times, not text: Supabase may format the timestamp differently from the ISO string we sent.
+        const _t = v => (v ? Date.parse(v) : null);
+        if (_t(liveAt) !== _t(settingsStagesUpdatedAt)) {
+          showToast('Someone else changed the stages. Reload to see their version.');
+          paintSettingsStatus();
+          return;
+        }
+        const payload = { key: 'stages', value: { stages: list }, updated_at: new Date().toISOString(), updated_by: (currentUser && currentUser.email) || null };
+        const res = await sb.from('app_settings').upsert(payload).select().single();
+        if (res.error) throw res.error;
+        const row = Array.isArray(res.data) ? res.data[0] : res.data;
+        STAGES = list.map(s => ({ ...s }));
+        settingsDraft = list.map(s => ({ ...s }));
+        settingsStagesUpdatedAt = (row && row.updated_at) || payload.updated_at;
+        showToast('Stages saved.');
+        rebuildFilters(); applyFilters(); renderStats();
+        renderStageSelector();
+        renderSettingsPage();
+      } catch (e) {
+        console.error(e);
+        showToast('Could not save stages: ' + ((e && e.message) || e));
+        paintSettingsStatus();
+      }
+    }
+
+    const VALID_PAGES = ['dashboard', 'deals', 'payments', 'delivery', 'clients', 'addresses', 'landlords', 'agents', 'archived', 'drafts', 'requests', 'reminders', 'checks', 'keys', 'invoices', 'settings'];
 
     // Pages whose nav tab applyRolePermissions() hides from agents. The hash router bypasses
     // the nav entirely, so without this check an agent reaches them just by typing or
     // bookmarking the URL — already true of 'requests' before 'checks' joined the list above.
     // Safe to call here: applyRolePermissions() runs before restoreFromHash() in startApp(),
     // so currentUser is populated by the time either router path evaluates this.
-    const ADMIN_ONLY_PAGES = ['checks', 'requests', 'invoices'];
+    const ADMIN_ONLY_PAGES = ['checks', 'requests', 'invoices', 'settings'];
 
     function routeToPage(hash) {
       if (!VALID_PAGES.includes(hash)) return;
@@ -9447,6 +9728,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
     }
 
     // ══════════════════════════════════════
+    renderStageSelector();
     rebuildFilters();
     applyFilters();
     renderStats();
