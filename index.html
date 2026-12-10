@@ -28,6 +28,12 @@
       --navy-2: #1e293b;
       --topbar: #3a3733;
       --danger-line: #efc4bf;
+      --needs-bg: #fff8ec;
+      --needs-line: #f3e3c3;
+      --needs-text: #8a5800;
+      --needs-sub: #6f5f40;
+      --zero-num: #9aa3ab;
+      --zero-bg: #f8f9fa;
       --text: #3d3d3d;
       --text-2: #3b4a57;
       --muted: #6f7780;
@@ -211,11 +217,69 @@
     }
 
     /* PAGE HEADER */
+    #app { overflow-x: clip; }
+
     .page-hdr {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--navy);
+      color: #fff;
+      margin: -32px calc(50% - 50vw) 20px;
+      padding: 16px calc(50vw - 50%) 18px;
+    }
+
+    .page-hdr > div:first-child {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0 8px;
+    }
+
+    .page-hdr .page-title {
+      color: #fff;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .page-hdr .page-subtitle {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 0;
+    }
+
+    .page-hdr .btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: none;
+    }
+
+    .page-hdr .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+    }
+
+    .page-hdr .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .page-hdr .btn-primary {
+      background: #fff;
+      border: 1px solid #fff;
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .page-hdr .btn-primary:hover {
+      background: #e8eef3;
     }
 
     .page-title {
@@ -302,20 +366,41 @@
     }
 
     /* STAT CARDS */
+    .stat-groups {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
     .stats-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 28px;
+      gap: 10px;
+      margin-bottom: 0;
     }
+
+    .stats-row-deals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats-row-needs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px 22px;
-      box-shadow: var(--shadow);
-      transition: all 0.15s;
+      border-radius: 8px;
+      padding: 12px 14px;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.15s, background 0.15s;
     }
 
     .stat-card.clickable {
@@ -324,42 +409,68 @@
 
     .stat-card.clickable:hover {
       border-color: var(--accent);
-      box-shadow: var(--shadow-md);
-      transform: translateY(-1px);
-    }
-
-    .stat-card.active-filter {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      box-shadow: 0 0 0 3px var(--accent-ring);
     }
 
     .stat-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 8px;
+      font-size: 13px;
       font-weight: 600;
+      color: var(--text-2);
+      text-transform: none;
+      letter-spacing: 0;
+      margin-bottom: 0;
     }
 
     .stat-val {
       font-family: var(--font-head);
-      font-size: 28px;
+      font-size: 30px;
       color: var(--text);
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
     }
 
     .stat-val.warn {
-      color: var(--danger);
+      color: var(--text);
     }
 
     .stat-sub {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 0;
     }
+
+    .needs-tile {
+      background: var(--needs-bg);
+      border-color: var(--needs-line);
+    }
+
+    .needs-tile .stat-label { color: var(--needs-text); }
+    .needs-tile .stat-sub { color: var(--needs-sub); }
+
+    .needs-tile.is-zero {
+      background: var(--zero-bg);
+      border-color: var(--border);
+    }
+
+    .needs-tile.is-zero .stat-label { color: var(--text-2); }
+    .needs-tile.is-zero .stat-val { color: var(--zero-num); }
+    .needs-tile.is-zero .stat-sub { color: var(--muted); }
+
+    .drafts-tile .stat-label::after { content: " \203A"; }
+
+    .stat-card.active-filter,
+    .stat-card.needs-tile.active-filter,
+    .stat-card.needs-tile.is-zero.active-filter {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 0.5px var(--accent);
+    }
+
+    .stat-card.active-filter .stat-label,
+    .stat-card.needs-tile.active-filter .stat-label,
+    .stat-card.needs-tile.is-zero.active-filter .stat-label { color: var(--accent); }
+
+    .stat-card.active-filter .stat-label::after { content: " \2713"; }
 
     /* CARD */
     .card {
@@ -2131,7 +2242,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v9.6</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v9.7</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -2273,20 +2384,55 @@
               <button class="btn btn-primary" onclick="openDealModal()">+ New Deal</button>
             </div>
           </div>
+          <div class="stat-groups">
+            <div class="stat-group"><div class="stat-group-title">Deals</div>
+              <div class="stats-row stats-row-deals">
+              <div class="stat-card clickable" id="stat-active-card" onclick="toggleStatFilter('active')">
+                <div class="stat-label">Active Deals</div>
+                <div class="stat-val" id="stat-active">0</div>
+                <div class="stat-sub">upcoming move-ins</div>
+              </div>
+              <div class="stat-card clickable drafts-tile" id="stat-drafts-card" onclick="toggleStatFilter('drafts')">
+                <div class="stat-label">Drafts</div>
+                <div class="stat-val" id="stat-drafts">0</div>
+                <div class="stat-sub">incomplete &mdash; opens Drafts</div>
+              </div>
+              </div></div>
+            <div class="stat-group"><div class="stat-group-title">Needs you</div>
+              <div class="stats-row stats-row-needs">
+              <div class="stat-card clickable needs-tile" id="stat-duesoon-card" onclick="toggleStatFilter('duesoon')">
+                <div class="stat-label">Due Soon</div>
+                <div class="stat-val warn" id="stat-duesoon">0</div>
+                <div class="stat-sub" data-sub="due within 15 days">due within 15 days</div>
+              </div>
+              <div class="stat-card clickable needs-tile" id="stat-overdue-card" onclick="toggleStatFilter('overdue')">
+                <div class="stat-label">Overdue</div>
+                <div class="stat-val warn" id="stat-overdue">0</div>
+                <div class="stat-sub" data-sub="past due date">past due date</div>
+              </div>
+              <div class="stat-card clickable needs-tile" id="stat-broker-card" onclick="toggleStatFilter('broker')">
+                <div class="stat-label">Missing Broker Fee</div>
+                <div class="stat-val warn" id="stat-broker">0</div>
+                <div class="stat-sub" data-sub="broker needed &gt; received">broker needed &gt; received</div>
+              </div>
+              <div class="stat-card clickable needs-tile" id="stat-invoicespending-card" onclick="toggleStatFilter('invoicespending')">
+                <div class="stat-label">Invoices Pending</div>
+                <div class="stat-val warn" id="stat-invoicespending">0</div>
+                <div class="stat-sub" data-sub="sent to landlord, not yet paid">sent to landlord, not yet paid</div>
+              </div>
+              <div class="stat-card clickable needs-tile" id="stat-invoicepastdue-card" onclick="toggleStatFilter('invoicepastdue')">
+                <div class="stat-label">Past Due Invoices &gt; 15 Days</div>
+                <div class="stat-val warn" id="stat-invoicepastdue">0</div>
+                <div class="stat-sub" data-sub="sent 15+ days ago, unpaid">sent 15+ days ago, unpaid</div>
+              </div>
+              </div></div>
+          </div>
           <!-- AI DEAL CREATOR -->
           <div id="ai-deal-box"
-            style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:24px;box-shadow:var(--shadow);">
+            style="background:var(--surface2);border:0;border-radius:8px;padding:12px 14px;margin-bottom:18px;box-shadow:none;">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-              <div
-                style="background:#000;border-radius:8px;padding:6px 8px;display:flex;align-items:center;justify-content:center;">
-                <svg width="14" height="14" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M12 2a10 10 0 1 0 10 10" />
-                  <path d="M12 6v6l4 2" />
-                  <circle cx="18" cy="5" r="3" fill="#fff" stroke="none" />
-                </svg>
-              </div>
               <div>
-                <div style="font-family:var(--font-head);font-size:14px;color:#000;">AI Deal Creator</div>
+                <div style="font-family:var(--font-head);font-size:14px;color:var(--text);font-weight:700;">AI Deal Creator</div>
                 <div style="font-size:11.5px;color:var(--muted);">Describe a deal in plain English — AI will fill out
                   the form</div>
               </div>
@@ -2297,19 +2443,19 @@
             <div id="ai-input-area">
               <textarea id="ai-deal-input"
                 placeholder='e.g. "Deal at 123 Main St, Boston MA 02116. Client is Greg Lee, greg@gmail.com. FMR/LMR/Sec Dep is $5,000 each, broker fee $5,000. LMR and sec dep payable to landlord. Lease starts Sept 1 2026."'
-                style="width:100%;min-height:80px;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--font-body);font-size:13px;background:var(--bg);resize:vertical;outline:none;transition:border-color 0.15s;"
-                onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='var(--border)'"></textarea>
+                style="width:100%;min-height:80px;padding:10px 14px;border:1px solid var(--border-strong);border-radius:6px;font-family:var(--font-body);font-size:13px;background:var(--surface);resize:vertical;outline:none;transition:border-color 0.15s;"
+                onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"></textarea>
               <div style="display:flex;align-items:center;gap:10px;margin-top:10px;">
                 <div style="flex:1;">
                   <input id="ai-api-key" type="password" placeholder="Anthropic API key (sk-ant-...)"
-                    style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:7px;font-family:var(--font-body);font-size:12.5px;background:var(--bg);outline:none;"
-                    onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='var(--border)'">
+                    style="width:100%;padding:8px 12px;border:1px solid var(--border-strong);border-radius:6px;font-family:var(--font-body);font-size:12.5px;background:var(--surface);outline:none;"
+                    onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
                   <div style="font-size:11px;color:var(--muted);margin-top:3px;">Key saved in your browser. Get one free
                     at <a href="https://console.anthropic.com" target="_blank"
-                      style="color:#000;">console.anthropic.com</a></div>
+                      style="color:var(--accent);">console.anthropic.com</a></div>
                 </div>
                 <button class="btn btn-primary" onclick="runAIDeal()" id="ai-run-btn"
-                  style="white-space:nowrap;height:38px;">
+                  style="white-space:nowrap;height:30px;">
                   <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <polygon points="5 3 19 12 5 21 5 3" />
                   </svg>
@@ -2321,43 +2467,7 @@
             </div>
           </div>
 
-          <div class="stats-row">
-            <div class="stat-card clickable" id="stat-active-card" onclick="toggleStatFilter('active')">
-              <div class="stat-label">Active Deals</div>
-              <div class="stat-val" id="stat-active">0</div>
-              <div class="stat-sub">upcoming move-ins</div>
-            </div>
-            <div class="stat-card clickable" id="stat-drafts-card" onclick="toggleStatFilter('drafts')">
-              <div class="stat-label">Drafts</div>
-              <div class="stat-val" id="stat-drafts">0</div>
-              <div class="stat-sub">incomplete &mdash; opens Drafts</div>
-            </div>
-            <div class="stat-card clickable" id="stat-duesoon-card" onclick="toggleStatFilter('duesoon')">
-              <div class="stat-label">Due Soon</div>
-              <div class="stat-val warn" id="stat-duesoon">0</div>
-              <div class="stat-sub">due within 15 days</div>
-            </div>
-            <div class="stat-card clickable" id="stat-overdue-card" onclick="toggleStatFilter('overdue')">
-              <div class="stat-label">Overdue</div>
-              <div class="stat-val warn" id="stat-overdue">0</div>
-              <div class="stat-sub">past due date</div>
-            </div>
-            <div class="stat-card clickable" id="stat-broker-card" onclick="toggleStatFilter('broker')">
-              <div class="stat-label">Missing Broker Fee</div>
-              <div class="stat-val warn" id="stat-broker">0</div>
-              <div class="stat-sub">broker needed &gt; received</div>
-            </div>
-            <div class="stat-card clickable" id="stat-invoicespending-card" onclick="toggleStatFilter('invoicespending')">
-              <div class="stat-label">Invoices Pending</div>
-              <div class="stat-val warn" id="stat-invoicespending">0</div>
-              <div class="stat-sub">sent to landlord, not yet paid</div>
-            </div>
-            <div class="stat-card clickable" id="stat-invoicepastdue-card" onclick="toggleStatFilter('invoicepastdue')">
-              <div class="stat-label">Past Due Invoices &gt; 15 Days</div>
-              <div class="stat-val warn" id="stat-invoicepastdue">0</div>
-              <div class="stat-sub">sent 15+ days ago, unpaid</div>
-            </div>
-          </div>
+
           <div class="card">
             <div class="card-header">
               <span class="card-title" id="table-heading">All Deals</span>
@@ -4310,12 +4420,29 @@
       const overdueEl = document.getElementById('stat-overdue');
       if (duesoonEl) { duesoonEl.textContent = dueSoonCount; duesoonEl.className = 'stat-val' + (dueSoonCount > 0 ? ' warn' : ''); }
       if (overdueEl) { overdueEl.textContent = overdueCount; overdueEl.className = 'stat-val' + (overdueCount > 0 ? ' warn' : ''); }
-      document.getElementById('stat-broker').textContent = live.filter(hasMissingBrokerFee).length;
-      document.getElementById('stat-invoicespending').textContent = live.filter(isInvoicePending).length;
-      document.getElementById('stat-invoicepastdue').textContent = live.filter(d => isInvoicePastDue(d, 15)).length;
+      const brokerCount = live.filter(hasMissingBrokerFee).length;
+      const invoicesPendingCount = live.filter(isInvoicePending).length;
+      const invoicePastDueCount = live.filter(d => isInvoicePastDue(d, 15)).length;
+      document.getElementById('stat-broker').textContent = brokerCount;
+      document.getElementById('stat-invoicespending').textContent = invoicesPendingCount;
+      document.getElementById('stat-invoicepastdue').textContent = invoicePastDueCount;
+      setTileZero('duesoon', dueSoonCount);
+      setTileZero('overdue', overdueCount);
+      setTileZero('broker', brokerCount);
+      setTileZero('invoicespending', invoicesPendingCount);
+      setTileZero('invoicepastdue', invoicePastDueCount);
       // Archiving or restoring a deal changes the open-check count without touching the
       // Checks page. renderStats() runs after all of those, so the badge rides along.
       updateChecksBadge();
+    }
+
+    // Dim a "Needs you" tile when its count is 0 and swap its caption to "All caught up".
+    function setTileZero(key, count) {
+      const card = document.getElementById('stat-' + key + '-card');
+      if (!card) return;
+      card.classList.toggle('is-zero', count === 0);
+      const sub = card.querySelector('.stat-sub');
+      if (sub) sub.textContent = count === 0 ? 'All caught up' : sub.dataset.sub;
     }
 
     function toggleStatFilter(type) {
