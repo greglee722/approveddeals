@@ -1234,7 +1234,6 @@
     .deal-body { display: flex; flex-wrap: wrap; align-items: stretch; background: #fff; margin: 0 calc(50% - 50vw); padding: 0 calc(50vw - 50%); }
     .deal-rail { flex: 1 1 240px; max-width: 270px; background: var(--surface2); padding: 18px 20px; }
     .deal-main { flex: 999 1 460px; min-width: 0; padding: 18px 20px; }
-    .deal-side { flex: 1 1 240px; max-width: 280px; padding: 18px 20px; }
     .deal-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: #111; margin-bottom: 10px; }
     .deal-sec-row { display: flex; align-items: center; }
     .deal-sec-row .card-edit-btn { margin-left: 4px; }
@@ -1258,15 +1257,27 @@
     .deal-count { background: var(--accent-soft); color: var(--navy); border-radius: 999px; font-size: 10px; font-weight: 700; padding: 0 6px; }
     .deal-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 20px; }
     .deal-card { border-radius: 8px; padding: 12px 14px; border: 1px solid var(--border); background: #fff; }
-    .deal-card.owed { background: var(--danger-soft); border-color: var(--danger-line); }
+    .deal-card.owed { box-shadow: inset 3px 0 0 var(--danger); }
+    .deal-amt { margin-left: auto; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .deal-amt.owed { color: var(--danger-text); }
+    .deal-amt.ok { color: var(--success); }
+    .deal-amt.gray { color: var(--muted); font-weight: 500; }
+    .deal-prog { height: 6px; border-radius: 3px; background: #eef0f2; overflow: hidden; margin: 2px 0 6px; }
+    .deal-prog i { display: block; height: 100%; border-radius: 3px; background: var(--danger); }
+    .deal-prog.ok i { background: var(--success); }
+    .deal-prog-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .deal-client { margin-bottom: 10px; }
+    .deal-client-cos { margin: 6px 0 0 10px; padding-left: 10px; border-left: 2px solid var(--border); }
+    .deal-more-h { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); padding: 6px 10px 2px; }
+    .deal-sticky { position: fixed; left: 0; right: 0; top: 48px; z-index: 45; background: var(--navy); color: #fff; padding: 8px 20px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(15,23,42,.18); transform: translateY(-120%); visibility: hidden; transition: transform .15s ease, visibility .15s; }
+    .deal-sticky.show { transform: none; visibility: visible; }
+    .deal-sticky b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .deal-sticky .deal-actions { margin-left: auto; flex-wrap: nowrap; }
     .deal-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .deal-card-head b { font-size: 13.5px; color: #111; }
-    .deal-tag { border-radius: 5px; padding: 1px 7px; font-size: 11px; font-weight: 600; margin-left: auto; }
+    .deal-card-head b { font-size: 13.5px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .deal-card-head .card-edit-btn { padding-left: 0; }
     .deal-fields { display: grid; gap: 8px 10px; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
-    .deal-side .attachment-item { flex-wrap: wrap; gap: 4px 8px; }
-    .deal-side .attachment-label { flex: 1 1 100%; font-size: 13px; font-weight: 600; color: #111; }
-    .deal-side .attachment-meta { flex: 1 1 100%; }
+    .deal-files .attachment-label { font-size: 13px; font-weight: 600; color: #111; }
     .deal-notes { margin-top: 8px; font-size: 12px; color: var(--needs-sub); }
     .deal-addfile { height: 26px; padding: 0 9px; background: #fff; border: 1px solid var(--btn-line); border-radius: 5px; font-size: 12px; font-weight: 500; font-family: var(--font-body); color: var(--text); cursor: pointer; text-transform: none; letter-spacing: 0; }
     .deal-addfile:hover { background: var(--surface2); }
@@ -2297,7 +2308,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.2</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.3</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -4133,7 +4144,7 @@
     }
 
     function toggleAvatarMenu() { document.getElementById('user-bar').classList.toggle('open'); }
-    function toggleDealMore() { document.getElementById('deal-more-menu')?.classList.toggle('open'); }
+    function toggleDealMore(id) { document.getElementById(id || 'deal-more-menu')?.classList.toggle('open'); }
     function setDealTab(tab) {
       const root = document.getElementById('deal-detail-view');
       if (!root) return;
@@ -4414,6 +4425,9 @@
       if (d.leaseReceived === 'No') issues.push('Signed Lease');
       return issues;
     }
+    // Display names only. The short labels stay the keys that filters and maps look up.
+    const ITEM_LABELS = { 'FMR': "First Month's Rent", 'LMR': "Last Month's Rent", 'Sec Dep': 'Security Deposit' };
+    const itemLabel = l => ITEM_LABELS[l] || l;
     function getPaperworkIssues(d) {
       const issues = [];
       if (parseInt(d.ncfNeeded || 0) > parseInt(d.ncfReceived || 0)) issues.push('Cosigner Form');
@@ -4746,7 +4760,7 @@
         const moneyIss = getPaymentOnlyIssues(d);
         const paperIss = getPaperworkIssues(d);
         const payCell = (moneyIss.length || paperIss.length)
-          ? moneyIss.map(p => `<span class="issue-tag payment" style="margin:2px 2px 2px 0;display:inline-block;">${p}</span>`).join('')
+          ? moneyIss.map(p => `<span class="issue-tag payment" style="margin:2px 2px 2px 0;display:inline-block;">${itemLabel(p)}</span>`).join('')
             + paperIss.map(p => `<span class="issue-tag paper" style="margin:2px 2px 2px 0;display:inline-block;">${p}</span>`).join('')
           : `<span class="badge badge-active">✓ All Paid</span>`;
         const cls = d.clients || [];
@@ -4916,10 +4930,16 @@
       if (location.hash !== '#deal-' + id) history.pushState(null, '', '#deal-' + id);
       const stage = dealStage(d);
       const copyIconSvg = `<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
-      const clientsHTML = (d.clients || []).map(c => {
-        return `<span class="client-chip client-nav-chip" data-client-id="${c.id || ''}" title="View client record">${c.name}</span>`;
+      const _cos = d.cosigners || [];
+      const _cosFor = cl => _cos.filter(c => (c.clientId && c.clientId === cl.id) || (!c.clientId && c.clientName && c.clientName === cl.name));
+      const _placed = new Set();
+      const clientsHTML = (d.clients || []).map(cl => {
+        const mine = _cosFor(cl); mine.forEach(x => _placed.add(x));
+        const cosHTML = mine.map(c => `<div class="deal-client-cos"><div class="deal-cosigner-for">Cosigner</div><div class="deal-cosigner-name">${c.name || '—'}</div><div class="deal-cosigner-email">${c.email || '—'}</div></div>`).join('');
+        return `<div class="deal-client"><span class="client-chip client-nav-chip" data-client-id="${cl.id || ''}" title="View client record">${cl.name}</span>${cosHTML}</div>`;
       }).join('');
-      const cosignerHTML = (d.cosigners || []).map(c => `<div class="deal-cosigner">
+      const _otherCos = _cos.filter(c => !_placed.has(c));
+      const cosignerHTML = _otherCos.map(c => `<div class="deal-cosigner">
     <div class="deal-cosigner-for">For ${c.clientName || '—'}</div>
     <div class="deal-cosigner-name">${c.name || '—'}</div>
     <div class="deal-cosigner-email">${c.email || '—'}</div></div>`).join('');
@@ -4941,7 +4961,7 @@
         p => {
           const i = _sortedLog.indexOf(p);
           const detail = (p.notes || '') + _logViewBtn(p.imageUrl);
-          return '<tr><td style="font-weight:500;">' + (p.client || '—') + '</td><td>' + (p.type || '—') + '</td><td style="color:var(--muted);font-size:12px;">' + detail + '</td><td style="text-align:right;">' + (p.amount ? '$' + parseFloat(p.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—') + '</td><td style="text-align:right;color:var(--muted);">' + (p.date || '—') + '</td><td style="text-align:center;white-space:nowrap;">' + _logEditBtn(i) + _logDelBtn(i) + '</td></tr>';
+          return '<tr><td style="font-weight:500;">' + (p.client || '—') + '</td><td>' + (itemLabel(p.type) || '—') + '</td><td style="color:var(--muted);font-size:12px;">' + detail + '</td><td style="text-align:right;">' + (p.amount ? '$' + parseFloat(p.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—') + '</td><td style="text-align:right;color:var(--muted);">' + (p.date || '—') + '</td><td style="text-align:center;white-space:nowrap;">' + _logEditBtn(i) + _logDelBtn(i) + '</td></tr>';
         });
       const paperworkLogHTML = '<div class="deal-sec">Paperwork Log</div>' + _logRows(_ppwRows,
         '<th>Client</th><th>Type</th><th>Details</th><th style="text-align:right;">Date</th><th style="width:40px;"></th>',
@@ -4955,30 +4975,31 @@
       const logsCount = _sortedLog.length;
 
       // ── Cards: each is {owed, html}; owed cards sort first (stable) ──
-      const _tag = (txt, bg, col) => `<span class="deal-tag" style="background:${bg};color:${col};">${txt}</span>`;
-      const _tagOwed = txt => _tag(txt, '#fff', 'var(--danger-text)');
-      const _tagGreen = txt => _tag(txt, 'var(--success-soft)', '#17703f');
-      const _tagGray = txt => _tag(txt, '#f1f3f5', '#7d8790');
       const _delVal = (v, owed) => v === 'Yes' ? '<span style="color:#17703f;">Yes</span>'
         : v === 'No' ? `<span style="color:${owed ? 'var(--muted)' : 'var(--needs-text)'};">No</span>` : '—';
       const _fld = (label, val) => `<div><div class="deal-fl">${label}</div><div class="deal-fv">${val}</div></div>`;
-      const _card = (title, owed, tag, fields, extra) => ({
+      const _amt = (txt, cls) => `<span class="deal-amt ${cls}">${txt}</span>`;
+      const _paidAmt = txt => _amt('✓ ' + txt, 'ok');
+      // Bar = received / needed. `sub` is the "x of y received" line under it.
+      const _usd = v => '$' + (v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const _prog = (n, r, sub) => n > 0 ? `<div class="deal-prog${r >= n ? ' ok' : ''}"><i style="width:${Math.max(0, Math.min(100, Math.round(r / n * 100)))}%;"></i></div><div class="deal-prog-sub">${sub}</div>` : '';
+      const _card = (title, owed, tag, fields, extra, prog) => ({
         owed,
         html: `<div class="deal-card${owed ? ' owed' : ''}"><div class="deal-card-head"><b>${title}</b>${tag}${pencil}</div>
-        <div class="deal-fields">${fields.join('')}</div>${extra || ''}</div>`
+        ${prog || ''}<div class="deal-fields">${fields.join('')}</div>${extra || ''}</div>`
       });
       const _notes = n => n ? `<div class="deal-notes">${n}</div>` : '';
       const _moneyCard = (title, needed, received, due, delivered, showDel, notes) => {
         const n = parseFloat(needed || 0), r = parseFloat(received || 0);
         const owed = n > 0 && r < n;
-        const f = [_fld('Needed', formatCur(needed)), _fld('Received', formatCur(received)),
-          _fld('Due', owed ? `<span style="color:var(--danger-text);">${formatDate(due)}</span>` : formatDate(due))];
+        const f = [_fld('Due', owed ? `<span style="color:var(--danger-text);">${formatDate(due)}</span>` : formatDate(due))];
         if (showDel) f.push(_fld('Delivered?', _delVal(delivered, owed)));
-        return _card(title, owed, owed ? _tagOwed('Owes ' + formatCur(n - r)) : _tagGreen('Paid'), f, _notes(notes));
+        return _card(title, owed, owed ? _amt(_usd(n - r) + ' left', 'owed') : _paidAmt('Paid'), f, _notes(notes),
+          _prog(n, r, `${_usd(r)} of ${_usd(n)} received`));
       };
       const moneyCards = [];
       if (parseFloat(d.appfeeNeeded || 0) > 0) moneyCards.push(_moneyCard('App Fee', d.appfeeNeeded, d.appfeeReceived, d.appfeeDue, null, false, d.appfeeNotes));
-      if (parseFloat(d.fmrNeeded || 0) > 0) moneyCards.push(_moneyCard('FMR', d.fmrNeeded, d.fmrReceived, d.fmrDue, d.fmrDelivered, true, d.fmrNotes));
+      if (parseFloat(d.fmrNeeded || 0) > 0) moneyCards.push(_moneyCard("First Month's Rent", d.fmrNeeded, d.fmrReceived, d.fmrDue, d.fmrDelivered, true, d.fmrNotes));
       if (parseFloat(d.brokerNeeded || 0) > 0) moneyCards.push(_moneyCard('Broker Fee', d.brokerNeeded, d.brokerReceived, d.brokerDue, null, false, d.brokerNotes));
       if (d.landlordCommissionRequired === 'Yes') {
         const daysSince = daysSinceInvoiceSent(d);
@@ -4987,28 +5008,29 @@
         if (d.invoicePaidDate) { stLabel = 'Paid'; stVal = formatDate(d.invoicePaidDate); }
         else if (daysSince !== null) { stLabel = 'Since Sent'; stVal = `${daysSince} day${daysSince === 1 ? '' : 's'}`; }
         else { stLabel = 'Invoice'; stVal = 'Not sent yet'; }
-        const tag = d.invoicePaidDate ? _tagGreen('Paid') : pending ? _tagOwed('Invoice pending') : !d.invoiceSentDate ? _tagGray('Invoice not sent') : _tagGray('Invoice sent');
+        const tag = d.invoicePaidDate ? _paidAmt('Paid') : pending ? _amt('Pending', 'owed') : !d.invoiceSentDate ? _amt('Not sent', 'gray') : _amt('Sent', 'gray');
+        const lcN = parseFloat(d.landlordCommissionOwed || 0), lcR = parseFloat(d.landlordCommissionReceived || 0);
         moneyCards.push(_card('Landlord Commission', pending, tag, [
-          _fld('Owed', formatCur(d.landlordCommissionOwed)), _fld('Received', formatCur(d.landlordCommissionReceived)),
-          _fld('Invoice sent', formatDate(d.invoiceSentDate)), _fld(stLabel, stVal)], _notes(d.invoiceNotes)));
+          _fld('Invoice sent', formatDate(d.invoiceSentDate)), _fld(stLabel, stVal)], _notes(d.invoiceNotes),
+          _prog(lcN, lcR, `${_usd(lcR)} of ${_usd(lcN)} received`)));
       }
-      if (parseFloat(d.lmrNeeded || 0) > 0) moneyCards.push(_moneyCard('LMR', d.lmrNeeded, d.lmrReceived, d.lmrDue, d.lmrDelivered, true, d.lmrNotes));
+      if (parseFloat(d.lmrNeeded || 0) > 0) moneyCards.push(_moneyCard("Last Month's Rent", d.lmrNeeded, d.lmrReceived, d.lmrDue, d.lmrDelivered, true, d.lmrNotes));
       if (parseFloat(d.secdepNeeded || 0) > 0) moneyCards.push(_moneyCard('Security Deposit', d.secdepNeeded, d.secdepReceived, d.secdepDue, d.secdepDelivered, true, d.secdepNotes));
       if (parseFloat(d.keyfeeNeeded || 0) > 0) moneyCards.push(_moneyCard('Key Fee', d.keyfeeNeeded, d.keyfeeReceived, d.keyfeeDue, d.keyfeeDelivered, true, d.keyfeeNotes));
       const paperCards = [];
       if (parseInt(d.ncfNeeded || 0) > 0) {
         const owed = parseInt(d.ncfNeeded || 0) > parseInt(d.ncfReceived || 0);
         paperCards.push(_card('Notarized Cosigner Forms', owed,
-          owed ? _tagOwed((parseInt(d.ncfNeeded || 0) - parseInt(d.ncfReceived || 0)) + ' needed') : _tagGreen('Received'), [
-          _fld('Needed', d.ncfNeeded || 0), _fld('Received', d.ncfReceived || 0),
+          owed ? _amt((parseInt(d.ncfNeeded || 0) - parseInt(d.ncfReceived || 0)) + ' needed', 'owed') : _paidAmt('Received'), [
           _fld('Due', owed ? `<span style="color:var(--danger-text);">${formatDate(d.ncfDue)}</span>` : formatDate(d.ncfDue)),
           _fld('Delivered?', _delVal(d.ncfDelivered, owed))],
-          _notes(d.ncfNotes) + (d.ncfPartialNotes ? `<div class="deal-notes">Partial: ${d.ncfPartialNotes}</div>` : '')));
+          _notes(d.ncfNotes) + (d.ncfPartialNotes ? `<div class="deal-notes">Partial: ${d.ncfPartialNotes}</div>` : ''),
+          _prog(parseInt(d.ncfNeeded || 0), parseInt(d.ncfReceived || 0), `${parseInt(d.ncfReceived || 0)} of ${parseInt(d.ncfNeeded || 0)} received`)));
       }
       if (d.leaseReceived || d.leaseDelivered || d.leaseNotes) {
         const owed = d.leaseReceived === 'No';
         paperCards.push(_card('Signed Lease', owed,
-          owed ? _tagOwed('Not received') : d.leaseReceived === 'Yes' ? _tagGreen('Received') : '', [
+          owed ? _amt('Not received', 'owed') : d.leaseReceived === 'Yes' ? _paidAmt('Received') : '', [
           _fld('Received?', _delVal(d.leaseReceived, owed)), _fld('Delivered?', _delVal(d.leaseDelivered, owed))], _notes(d.leaseNotes)));
       }
       const _sortOwed = arr => arr.map((x, i) => ({ x, i })).sort((a, b) => (b.x.owed - a.x.owed) || (a.i - b.i)).map(o => o.x.html).join('');
@@ -5018,16 +5040,17 @@
 
       const _adm = isAdmin();
       const _topBtns = `<button class="deal-btn primary" onclick="openPaymentModal('${d.id}')">+ Payment / Paperwork</button>`
-        + (_adm ? `<button class="deal-btn" onclick="editDeal('${d.id}')">Edit Deal</button>` : `<button class="deal-btn" onclick="openEditRequestModal('${d.id}')">Request Edit</button>`)
-        + `<button class="deal-btn" onclick="openEmailDraftModal('${d.id}')">Welcome Email</button>`
-        + `<button class="deal-btn" onclick="openInvoiceModal('${d.id}')">Invoice</button>`
-        + `<button class="deal-btn" onclick="openReceiptModal('${d.id}')">Receipt</button>`;
-      const _moreMenu = `<span style="position:relative;display:inline-block;"><button class="deal-btn more" id="deal-more-btn" onclick="toggleDealMore()">More ▾</button>
-        <div id="deal-more-menu" class="deal-more-menu">
+        + (_adm ? `<button class="deal-btn" onclick="editDeal('${d.id}')">Edit Deal</button>` : `<button class="deal-btn" onclick="openEditRequestModal('${d.id}')">Request Edit</button>`);
+      const _moreItems = `<div class="deal-more-h">Send</div>
+          <button onclick="openEmailDraftModal('${d.id}')">Welcome Email</button>
+          <button onclick="openInvoiceModal('${d.id}')">Invoice</button>
+          <button onclick="openReceiptModal('${d.id}')">Receipt</button>
           <button onclick="openNCFDraftModal('${d.id}')">Notarized Cosigner Email</button>
+          <div class="deal-more-sep"></div>
           <button onclick="openReminderModal('${d.id}')">+ Reminder</button>
-          ${_adm ? `<button onclick="openArchiveModal('${d.id}')">Archive</button><div class="deal-more-sep"></div><button class="danger" onclick="deleteDeal('${d.id}')">Delete deal</button>` : ''}
-        </div></span>`;
+          ${_adm ? `<button onclick="openArchiveModal('${d.id}')">Archive</button><div class="deal-more-sep"></div><button class="danger" onclick="deleteDeal('${d.id}')">Delete deal</button>` : ''}`;
+      const _moreMenu = (s) => `<span style="position:relative;display:inline-block;"><button class="deal-btn more" id="deal-more-btn${s}" onclick="toggleDealMore('deal-more-menu${s}')">More ▾</button>
+        <div id="deal-more-menu${s}" class="deal-more-menu">${_moreItems}</div></span>`;
       const _landlordBtn = d.landlordId || d.landlordName ? `<button class="deal-link" onclick="openLandlordPopup('${d.landlordId || ''}','${(d.landlordName || '').replace(/'/g, "\\'")}')">${d.landlordName || '—'}</button>` : '—';
       const _payee = (() => { const p = dealPayee(d); return p.name && p.source !== 'landlord name' ? `<div class="deal-fact"><div class="deal-fl">Checks payable to</div><div class="deal-fv" title="${keysEsc(p.source)}">${keysEsc(p.name)}<div class="deal-fsub">${keysEsc(p.source)}</div></div></div>` : ''; })();
       const _stagePos = stagePos(stage);
@@ -5035,7 +5058,8 @@
       const _later = STAGES.slice(_stagePos + 1).map(s => keysEsc(s.name)).join(', ');
 
       // Attachments rail (admin add button; non-admins with nothing to act on get no rail)
-      const sideHTML = (() => {
+      let _filesCount = 0;
+      const filesHTML = (() => {
           // Keep each entry's TRUE index in d.paymentLog — removeAttachmentFromDeal() indexes the
           // raw array, not this filtered view (and not the date-sorted view the logs use).
           const atts = (d.paymentLog || []).map((p, i) => ({ p, i })).filter(x => x.p.imageUrl);
@@ -5045,8 +5069,7 @@
           const addBtn = isAdmin()
             ? `<button class="deal-addfile" onclick="openDealFileModal('${d.id}')" title="Add file">+ File</button>`
             : '';
-          // Non-admins get nothing to act on, so an empty card would be pure chrome.
-          if (!atts.length && !files.length && !addBtn) return '';
+          _filesCount = atts.length + files.length;
           const eyeIcon = `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
           const editIcon = `<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
           const item = (label, meta, url, editBtn, delBtn) => `<div class="attachment-item">
@@ -5062,7 +5085,7 @@
           // No rename pencil on these — their label IS the payment's `type`, which belongs to
           // the payment entry and is edited from the Payments Log, not from here.
           const payRows = atts.map(({ p, i }) => item(
-            keysEsc(p.type || 'Attachment'),
+            keysEsc(itemLabel(p.type) || 'Attachment'),
             'from Payments' + (p.client ? ' · ' + keysEsc(p.client) : ''),
             p.imageUrl,
             '',
@@ -5077,17 +5100,18 @@
           )).join('');
           const empty = (atts.length || files.length) ? ''
             : '<div style="font-size:13px;color:var(--muted);padding:2px 0 4px;">No files attached.</div>';
-          return `<div class="deal-side">
-          <div class="deal-sec" style="display:flex;align-items:center;justify-content:space-between;"><span>Attachments</span>${addBtn}</div>
+          return `<div class="deal-files">
+          ${addBtn ? `<div style="display:flex;justify-content:flex-end;margin-bottom:10px;">${addBtn}</div>` : ''}
           ${payRows}${fileRows}${empty}
         </div>`;
         })();
 
       el.innerHTML = `
+    <div class="deal-sticky" id="deal-sticky"><b>${d.name || 'Untitled Deal'}</b><div class="deal-actions">${_topBtns}${_moreMenu('-s')}</div></div>
     <div class="deal-band">
       <div class="deal-top">
         <a class="deal-back" onclick="closeDetail()">‹ All Deals</a>
-        <div class="deal-actions">${_topBtns}${_moreMenu}</div>
+        <div class="deal-actions" id="deal-band-actions">${_topBtns}${_moreMenu('')}</div>
       </div>
       <div class="deal-name">
         <div class="deal-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></div>
@@ -5116,12 +5140,12 @@
         <div class="deal-fact"><div class="deal-fl">Commission</div><div class="deal-fv">${formatCur(d.commission)}</div></div>
         <div class="deal-fact"><div class="deal-fl">Created</div><div class="deal-fv">${d.created ? new Date(d.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</div></div>
         <div class="deal-sec deal-sec-row" style="margin-top:18px;"><span>Clients</span>${copyEmailsBtn}${pencil}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">${clientsHTML || '<span style="color:var(--muted);font-size:13px;">None attached</span>'}</div>
-        ${(d.cosigners || []).length ? `<div class="deal-sec" style="margin-top:18px;">Cosigners</div>${cosignerHTML}` : ''}
+        <div>${clientsHTML || '<span style="color:var(--muted);font-size:13px;">None attached</span>'}</div>
+        ${_otherCos.length ? `<div class="deal-sec" style="margin-top:18px;">Cosigners</div>${cosignerHTML}` : ''}
         ${d.additionalInfo ? `<div class="deal-sec deal-sec-row" style="margin-top:18px;"><span>Additional information</span>${pencil}</div><div style="font-size:13px;line-height:1.6;white-space:pre-wrap;">${d.additionalInfo}</div>` : ''}
       </div>
       <div class="deal-main">
-        <div class="deal-tabs">${_tabsBtn('deal', 'Deal')}${_tabsBtn('logs', 'Logs', `<span class="deal-count">${logsCount}</span>`)}</div>
+        <div class="deal-tabs">${_tabsBtn('deal', 'Deal')}${_tabsBtn('logs', 'Log', `<span class="deal-count">${logsCount}</span>`)}${_tabsBtn('files', 'Files', `<span class="deal-count">${_filesCount}</span>`)}</div>
         <div class="deal-panel" data-panel="deal">
           ${moneyCards.length ? `<div class="deal-sec-line"><div class="deal-sec">Money</div><span>${moneyOwed} owed · ${moneyCards.length - moneyOwed} paid</span></div><div class="deal-cards">${_sortOwed(moneyCards)}</div>` : ''}
           ${paperCards.length ? `<div class="deal-sec-line"><div class="deal-sec">Paperwork</div><span>${paperOwed} needed · ${paperCards.length - paperOwed} received</span></div><div class="deal-cards">${_sortOwed(paperCards)}</div>` : ''}
@@ -5130,10 +5154,26 @@
           ${paymentsLogHTML}
           ${paperworkLogHTML}
         </div>
+        <div class="deal-panel" data-panel="files" style="display:none;">${filesHTML}</div>
       </div>
-      ${sideHTML}
     </div>`;
+      paintDealSticky();
     }
+
+    // Sticky deal bar: shows once the band's buttons scroll under the header.
+    const paintDealSticky = () => {
+      const bar = document.getElementById('deal-sticky'), acts = document.getElementById('deal-band-actions');
+      if (!bar || !acts) return;
+      const hdr = document.getElementById('header');
+      const top = hdr ? Math.round(hdr.getBoundingClientRect().bottom) : 48;
+      bar.style.top = top + 'px';
+      const view = document.getElementById('deal-detail-view');
+      const on = view && view.style.display !== 'none' && acts.getBoundingClientRect().bottom < top;
+      bar.classList.toggle('show', !!on);
+      if (!on) document.getElementById('deal-more-menu-s')?.classList.remove('open');
+    };
+    window.addEventListener('scroll', paintDealSticky, { passive: true });
+    window.addEventListener('resize', paintDealSticky);
 
     async function deletePaymentLog(dealId, index) {
       if (!confirm('Remove this payment record?')) return;
@@ -5694,10 +5734,12 @@
         }
       }
       // A click outside the deal More menu closes it, and so does picking one of its items.
-      if ((!e.target.closest('#deal-more-menu') || e.target.closest('#deal-more-menu button')) && !e.target.closest('#deal-more-btn')) {
-        const dm = document.getElementById('deal-more-menu');
-        if (dm) dm.classList.remove('open');
-      }
+      ['', '-s'].forEach(s => {
+        if ((!e.target.closest('#deal-more-menu' + s) || e.target.closest('#deal-more-menu' + s + ' button')) && !e.target.closest('#deal-more-btn' + s)) {
+          const dm = document.getElementById('deal-more-menu' + s);
+          if (dm) dm.classList.remove('open');
+        }
+      });
       // Close account menu if clicking outside
       if (!e.target.closest('#avatar-wrap')) {
         const ub = document.getElementById('user-bar');
