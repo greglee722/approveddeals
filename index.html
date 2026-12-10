@@ -2305,7 +2305,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.4</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.5</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -2595,22 +2595,23 @@
       <div class="page" id="page-payments">
         <div class="page-hdr">
           <div>
-            <div class="page-title">Payments or Paperwork Needed</div>
+            <div class="page-title">Payments &amp; Paperwork</div>
             <div class="page-subtitle">Active deals with outstanding payments, cosigner forms, or unsigned leases</div>
           </div>
         </div>
         <div class="card">
-          <div style="overflow-x:auto;">
-            <table>
+          <div class="frozen-wrap" id="pay-tablewrap">
+            <table class="frozen-table">
               <thead>
                 <tr>
-                  <th>Deal Name</th>
+                  <th class="f-date">Lease Start</th>
+                  <th class="f-name">Deal Name</th>
+                  <th>Client</th>
                   <th>Landlord</th>
                   <th>Agent</th>
-                  <th>Lease Start</th>
-                  <th>Outstanding</th>
                   <th>Stage</th>
-                  <th></th>
+                  <th>Money Left</th>
+                  <th>Paperwork</th>
                 </tr>
               </thead>
               <tbody id="payments-tbody"></tbody>
@@ -4791,22 +4792,37 @@
     // ══════════════════════════════════════
     function renderPaymentsTable() {
       const tbody = document.getElementById('payments-tbody');
-      const rows = db.deals.filter(d => d.status === 'active' && getPaymentIssues(d).length > 0);
-      if (!rows.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-title">All caught up</div><div class="empty-line">No deal owes a payment or paperwork.</div></td></tr>`; return; }
+      // Soonest lease start first; a deal with no lease start goes last.
+      const rows = db.deals.filter(d => d.status === 'active' && getPaymentIssues(d).length > 0)
+        .sort((a, b) => (!a.leaseStart) - (!b.leaseStart) || (a.leaseStart || '').localeCompare(b.leaseStart || ''));
+      if (!rows.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="8"><div class="empty-title">All caught up</div><div class="empty-line">No deal owes a payment or paperwork.</div></td></tr>`; return; }
+      const usd = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       tbody.innerHTML = rows.map(d => {
-        const issues = getPaymentIssues(d);
         const stage = dealStage(d);
+        // Same money items as getPaymentOnlyIssues(): an item counts when received < needed.
+        const money = [['App Fee', d.appfeeNeeded, d.appfeeReceived], ['FMR', d.fmrNeeded, d.fmrReceived], ['Broker Fee', d.brokerNeeded, d.brokerReceived],
+          ['LMR', d.lmrNeeded, d.lmrReceived], ['Sec Dep', d.secdepNeeded, d.secdepReceived], ['Key Fee', d.keyfeeNeeded, d.keyfeeReceived]]
+          .map(([l, n, r]) => [l, parseFloat(n || 0), parseFloat(r || 0)]).filter(([, n, r]) => n > 0 && r < n);
+        const left = money.reduce((s, [, n, r]) => s + (n - r), 0);
+        const moneyCell = money.length
+          ? `<div style="color:var(--danger-text);font-weight:600;">${usd(left)}</div><div style="font-size:12px;color:var(--muted);">${money.map(([l]) => itemLabel(l)).join(', ')}</div>`
+          : '<span style="color:var(--muted);">—</span>';
+        const ncfLeft = parseInt(d.ncfNeeded || 0) - parseInt(d.ncfReceived || 0);
+        const paper = [ncfLeft > 0 ? `${ncfLeft} cosigner form${ncfLeft === 1 ? '' : 's'}` : '', d.leaseReceived === 'No' ? 'Signed Lease' : ''].filter(Boolean);
+        const paperCell = paper.length ? `<span style="color:var(--needs-text);font-weight:500;">${paper.join(', ')}</span>` : '<span style="color:var(--muted);">—</span>';
+        const cls = d.clients || [];
+        const clientCell = cls.length
+          ? keysEsc(cls[0].name || '—') + (cls.length > 1 ? ` <span style="color:var(--muted);">+${cls.length - 1}</span>` : '')
+          : '—';
         return `<tr onclick="openDealDetail('${d.id}')" style="cursor:pointer;">
-      <td style="font-weight:500;text-decoration:underline;text-underline-offset:3px;">${d.name || '—'}</td>
+      <td class="f-date">${formatDate(d.leaseStart)}</td>
+      <td class="f-name" style="font-weight:500;">${d.name || '—'}</td>
+      <td>${clientCell}</td>
       <td>${d.landlordName || '—'}</td>
       <td>${d.agentName || '—'}</td>
-      <td>${formatDate(d.leaseStart)}</td>
-      <td><div class="issue-list">${issues.map(i => {
-          const isPaperwork = i === 'Cosigner Form' || i === 'Signed Lease';
-          return `<span class="issue-tag ${isPaperwork ? 'delivery' : 'payment'}">${i}</span>`;
-        }).join('')}</div></td>
       <td>${stageTag(stage)}</td>
-      <td onclick="event.stopPropagation()"><button class="btn btn-ghost btn-xs" onclick="editDeal('${d.id}')">Edit</button></td>
+      <td>${moneyCell}</td>
+      <td>${paperCell}</td>
     </tr>`;
       }).join('');
     }
@@ -9809,7 +9825,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
     // ══════════════════════════════════════
     renderStageSelector();
     // Show the frozen-column edge only once the dashboard table is scrolled sideways.
-    (function () { const w = document.getElementById('dash-tablewrap'); if (w) w.addEventListener('scroll', () => w.classList.toggle('scrolled', w.scrollLeft > 2), { passive: true }); })();
+    ['dash-tablewrap', 'pay-tablewrap'].forEach(id => { const w = document.getElementById(id); if (w) w.addEventListener('scroll', () => w.classList.toggle('scrolled', w.scrollLeft > 2), { passive: true }); });
     rebuildFilters();
     applyFilters();
     renderStats();
