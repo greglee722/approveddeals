@@ -636,6 +636,10 @@
     .frozen-table .f-name { left: 104px; }
     .frozen-table thead .f-date, .frozen-table thead .f-name { z-index: 3; background: var(--table-head); }
     .frozen-table tbody tr:hover td { background: var(--row-hover); }
+    .frozen-table tr.grp-row td { background: var(--surface2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text); padding-top: 7px; padding-bottom: 7px; cursor: default; }
+    .frozen-table tr.grp-row:hover td { background: var(--surface2); }
+    .frozen-table tr.grp-row .grp-in { position: sticky; left: 12px; }
+    .frozen-table tr.grp-row .grp-n { font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; margin-left: 6px; }
     /* While columns slide under Deal Name, its right edge shows a line and a soft shadow. */
     .frozen-table .f-name::after { content: ""; position: absolute; top: 0; bottom: -1px; right: -14px; width: 14px;
       pointer-events: none; border-left: 1px solid var(--row-line); opacity: 0; transition: opacity .15s ease;
@@ -2305,7 +2309,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.6</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.7</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -2623,21 +2627,21 @@
       <div class="page" id="page-delivery">
         <div class="page-hdr">
           <div>
-            <div class="page-title">Delivery Needed</div>
+            <div class="page-title" id="delivery-title">Delivery Needed</div>
             <div class="page-subtitle">Active deals where items are collected but not yet delivered</div>
           </div>
         </div>
         <div class="card">
-          <div style="overflow-x:auto;">
-            <table>
+          <div class="frozen-wrap" id="del-tablewrap">
+            <table class="frozen-table">
               <thead>
                 <tr>
-                  <th>Deal Name</th>
-                  <th>Landlord</th>
+                  <th class="f-date">Lease Start</th>
+                  <th class="f-name">Deal Name</th>
+                  <th>Client</th>
                   <th>Agent</th>
-                  <th>Lease Start</th>
-                  <th>Pending Deliveries</th>
                   <th>Stage</th>
+                  <th>To Deliver</th>
                   <th></th>
                 </tr>
               </thead>
@@ -4833,21 +4837,38 @@
     function renderDeliveryTable() {
       const tbody = document.getElementById('delivery-tbody');
       const rows = db.deals.filter(d => d.status === 'active' && getDeliveryIssues(d).length > 0);
+      const ttl = document.getElementById('delivery-title');
+      if (ttl) ttl.textContent = rows.length ? `Delivery Needed (${rows.length})` : 'Delivery Needed';
       if (!rows.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-title">All caught up</div><div class="empty-line">Nothing is waiting for delivery.</div></td></tr>`; return; }
-      tbody.innerHTML = rows.map(d => {
-        const issues = getDeliveryIssues(d);
+      // Grouped by landlord. A group sorts by its soonest lease start, and so does each row in it;
+      // a deal with no lease start goes last.
+      const byDate = (a, b) => (!a.leaseStart) - (!b.leaseStart) || (a.leaseStart || '').localeCompare(b.leaseStart || '');
+      const groups = {};
+      rows.forEach(d => { const k = (d.landlordName || '').trim() || 'No landlord'; (groups[k] = groups[k] || []).push(d); });
+      const keys = Object.keys(groups).map(k => ({ k, ds: groups[k].sort(byDate) })).sort((a, b) => byDate(a.ds[0], b.ds[0]) || a.k.localeCompare(b.k));
+      const today = new Date().toLocaleDateString('en-CA');
+      const label = i => i === 'NCF' ? 'Cosigner Forms' : itemLabel(i);
+      const rowHTML = d => {
+        const items = getDeliveryIssues(d).map(label).join(', ');
         const stage = dealStage(d);
-        const deliverBtn = isAdmin() ? `<button class="btn btn-ghost btn-xs" style="margin-right:6px;" onclick="markAllDelivered('${d.id}')" title="Mark every pending delivery on this deal as delivered">Mark Delivered</button>` : '';
+        const past = d.leaseStart && d.leaseStart < today;
+        const deliverBtn = isAdmin() ? `<button class="btn btn-ghost btn-xs" onclick="markAllDelivered('${d.id}')" title="Mark every pending delivery on this deal as delivered">Mark Delivered</button>` : '';
+        const cls = d.clients || [];
+        const clientCell = cls.length
+          ? keysEsc(cls[0].name || '—') + (cls.length > 1 ? ` <span style="color:var(--muted);">+${cls.length - 1}</span>` : '')
+          : '—';
         return `<tr onclick="openDealDetail('${d.id}')" style="cursor:pointer;">
-      <td style="font-weight:500;text-decoration:underline;text-underline-offset:3px;">${d.name || '—'}</td>
-      <td>${d.landlordName || '—'}</td>
+      <td class="f-date"${past ? ' style="color:var(--danger-text);font-weight:600;" title="Move-in date has passed"' : ''}>${formatDate(d.leaseStart)}</td>
+      <td class="f-name" style="font-weight:500;">${d.name || '—'}</td>
+      <td>${clientCell}</td>
       <td>${d.agentName || '—'}</td>
-      <td>${formatDate(d.leaseStart)}</td>
-      <td><div class="issue-list">${issues.map(i => `<span class="issue-tag delivery">${i}</span>`).join('')}</div></td>
       <td>${stageTag(stage)}</td>
-      <td onclick="event.stopPropagation()" style="white-space:nowrap;">${deliverBtn}<button class="btn btn-ghost btn-xs" onclick="editDeal('${d.id}')">Edit</button></td>
+      <td><div title="${items}" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;color:var(--needs-text);font-weight:500;">${items}</div></td>
+      <td onclick="event.stopPropagation()">${deliverBtn}</td>
     </tr>`;
-      }).join('');
+      };
+      tbody.innerHTML = keys.map(({ k, ds }) => `<tr class="grp-row"><td colspan="7"><span class="grp-in">${keysEsc(k)}<span class="grp-n">${ds.length} deal${ds.length === 1 ? '' : 's'}</span></span></td></tr>`
+        + ds.map(rowHTML).join('')).join('');
     }
 
     // ── QUICK DELIVER (v8.5) ──
@@ -9825,7 +9846,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
     // ══════════════════════════════════════
     renderStageSelector();
     // Show the frozen-column edge only once the dashboard table is scrolled sideways.
-    ['dash-tablewrap', 'pay-tablewrap'].forEach(id => { const w = document.getElementById(id); if (w) w.addEventListener('scroll', () => w.classList.toggle('scrolled', w.scrollLeft > 2), { passive: true }); });
+    ['dash-tablewrap', 'pay-tablewrap', 'del-tablewrap'].forEach(id => { const w = document.getElementById(id); if (w) w.addEventListener('scroll', () => w.classList.toggle('scrolled', w.scrollLeft > 2), { passive: true }); });
     rebuildFilters();
     applyFilters();
     renderStats();
