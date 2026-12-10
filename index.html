@@ -2309,7 +2309,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.8</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.9</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -2836,18 +2836,18 @@
       <div class="page" id="page-checks">
         <div class="page-hdr">
           <div>
-            <div class="page-title">Checks to Write</div>
+            <div class="page-title" id="checks-title">Checks to Write</div>
             <div class="page-subtitle">Checks we owe on a client's behalf, from money collected directly by us</div>
           </div><button class="btn btn-primary" onclick="openCheckModal()">+ Add Check</button>
         </div>
         <div class="card" style="margin-bottom:18px;">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 14px 12px;">
             <div>
-              <div style="font-family:var(--font-head);font-size:15px;margin-bottom:2px;">To Write</div>
-              <div style="font-size:12.5px;color:var(--muted);">Soonest lease start first. Tick Delivered once the check
-                is handed over — it moves to the table below.</div>
+              <div style="font-family:var(--font-head);font-size:15px;margin-bottom:2px;" id="checks-towrite-head">To Write</div>
+              <div style="font-size:12.5px;color:var(--muted);">Soonest lease start first. Click a check to edit it. Tick
+                Delivered once it is handed over — it moves to the deal's Log tab.</div>
             </div>
-            <!-- Both actions cover the outstanding list only — the delivered table needs no action. -->
+            <!-- Both actions cover the outstanding list only. Delivered checks live on each deal's Log tab. -->
             <div style="display:flex;gap:8px;flex-shrink:0;">
               <button class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="exportChecksCSV()">Export
                 CSV</button>
@@ -2855,49 +2855,21 @@
                 Email</button>
             </div>
           </div>
-          <div style="overflow-x:auto;">
-            <!-- min-width so Memo/Notes overflow into the scroller instead of being crushed -->
-            <table style="min-width:1040px;">
+          <div class="frozen-wrap" id="checks-tablewrap">
+            <table class="frozen-table" style="width:100%;">
               <thead>
                 <tr>
-                  <th class="sortable" style="width:100px;" onclick="toggleChecksSort('open','leaseStart')">Lease Start <span class="sort-ico" id="csort-open-leaseStart"></span></th>
-                  <th class="sortable" style="width:170px;" onclick="toggleChecksSort('open','deal')">Deal <span class="sort-ico" id="csort-open-deal"></span></th>
-                  <th class="sortable" style="width:150px;" onclick="toggleChecksSort('open','landlord')">Landlord <span class="sort-ico" id="csort-open-landlord"></span></th>
-                  <th class="sortable" style="width:100px;" onclick="toggleChecksSort('open','amount')">Amount <span class="sort-ico" id="csort-open-amount"></span></th>
-                  <th class="sortable" style="width:150px;" onclick="toggleChecksSort('open','payableTo')">Payable To <span class="sort-ico" id="csort-open-payableTo"></span></th>
-                  <th class="sortable" style="width:150px;" onclick="toggleChecksSort('open','memo')">Memo <span class="sort-ico" id="csort-open-memo"></span></th>
+                  <th class="sortable f-date" onclick="toggleChecksSort('open','leaseStart')">Lease Start <span class="sort-ico" id="csort-open-leaseStart"></span></th>
+                  <th class="sortable f-name" onclick="toggleChecksSort('open','deal')">Deal <span class="sort-ico" id="csort-open-deal"></span></th>
+                  <th class="sortable" onclick="toggleChecksSort('open','landlord')">Landlord <span class="sort-ico" id="csort-open-landlord"></span></th>
+                  <th class="sortable" onclick="toggleChecksSort('open','amount')">Amount <span class="sort-ico" id="csort-open-amount"></span></th>
+                  <th class="sortable" onclick="toggleChecksSort('open','payableTo')">Payable To <span class="sort-ico" id="csort-open-payableTo"></span></th>
+                  <th class="sortable" onclick="toggleChecksSort('open','memo')">Memo <span class="sort-ico" id="csort-open-memo"></span></th>
                   <th class="sortable" onclick="toggleChecksSort('open','notes')">Notes <span class="sort-ico" id="csort-open-notes"></span></th>
-                  <th style="width:80px;">Delivered?</th>
-                  <th style="width:110px;"></th>
+                  <th>Delivered?</th>
                 </tr>
               </thead>
               <tbody id="checks-open-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-        <div class="card">
-          <div style="padding:16px 14px 12px;">
-            <div style="font-family:var(--font-head);font-size:15px;margin-bottom:2px;">Delivered</div>
-            <div style="font-size:12.5px;color:var(--muted);">Most recently delivered first. Untick to move a check back
-              to the list above.</div>
-          </div>
-          <div style="overflow-x:auto;">
-            <table style="min-width:1040px;">
-              <thead>
-                <tr>
-                  <th class="sortable" style="width:100px;" onclick="toggleChecksSort('done','deliveredOn')">Delivered On <span class="sort-ico" id="csort-done-deliveredOn"></span></th>
-                  <th class="sortable" style="width:100px;" onclick="toggleChecksSort('done','leaseStart')">Lease Start <span class="sort-ico" id="csort-done-leaseStart"></span></th>
-                  <th class="sortable" style="width:170px;" onclick="toggleChecksSort('done','deal')">Deal <span class="sort-ico" id="csort-done-deal"></span></th>
-                  <th class="sortable" style="width:150px;" onclick="toggleChecksSort('done','landlord')">Landlord <span class="sort-ico" id="csort-done-landlord"></span></th>
-                  <th class="sortable" style="width:100px;" onclick="toggleChecksSort('done','amount')">Amount <span class="sort-ico" id="csort-done-amount"></span></th>
-                  <th class="sortable" style="width:150px;" onclick="toggleChecksSort('done','payableTo')">Payable To <span class="sort-ico" id="csort-done-payableTo"></span></th>
-                  <th class="sortable" style="width:150px;" onclick="toggleChecksSort('done','memo')">Memo <span class="sort-ico" id="csort-done-memo"></span></th>
-                  <th class="sortable" onclick="toggleChecksSort('done','notes')">Notes <span class="sort-ico" id="csort-done-notes"></span></th>
-                  <th style="width:80px;">Delivered?</th>
-                  <th style="width:110px;"></th>
-                </tr>
-              </thead>
-              <tbody id="checks-done-tbody"></tbody>
             </table>
           </div>
         </div>
@@ -3609,7 +3581,8 @@
         <button class="btn btn-ghost btn-sm" type="button" id="check-add-row" onclick="addCheckRow()"
           style="margin-top:2px;">+ Add Another Check</button>
       </div>
-      <div class="mini-footer" style="flex-shrink:0;"><button class="btn btn-ghost"
+      <div class="mini-footer" style="flex-shrink:0;"><button class="btn btn-ghost" id="check-del-btn"
+          style="color:var(--danger);margin-right:auto;display:none;" onclick="deleteEditingCheck()">Delete</button><button class="btn btn-ghost"
           onclick="closeCheckModal()">Cancel</button><button class="btn btn-primary" id="check-save-btn"
           onclick="saveCheckModal()">Save</button></div>
     </div>
@@ -5006,7 +4979,18 @@
           const detail = cosignerPart + notesPart + _logViewBtn(p.imageUrl);
           return '<tr><td style="font-weight:500;">' + (p.client || '—') + '</td><td>' + (p.type || '—') + '</td><td style="color:var(--muted);font-size:12px;">' + detail + '</td><td style="text-align:right;color:var(--muted);">' + (p.date || '—') + '</td><td style="text-align:center;white-space:nowrap;">' + _logEditBtn(i) + _logDelBtn(i) + '</td></tr>';
         });
-      const logsCount = _sortedLog.length;
+      // Checks we wrote or owe on this deal (v10.9): the history the Checks to Write page no
+      // longer lists. Read from d.checks — the same records that page edits.
+      const _checks = [...(d.checks || [])].sort((a, b) => (b.deliveredDate || '9999').localeCompare(a.deliveredDate || '9999'));
+      const checksLogHTML = _checks.length ? '<div class="deal-sec">Checks Log</div>' + _logRows(_checks,
+        '<th>Delivered</th><th>Payable To</th><th>Memo</th><th>Notes</th><th style="text-align:right;">Amount</th>' + (isAdmin() ? '<th style="width:40px;"></th>' : ''),
+        k => {
+          const del = k.delivered === 'Yes';
+          const when = del ? formatDate(k.deliveredDate) : '<span style="color:var(--needs-text);font-weight:500;">To write</span>';
+          const box = isAdmin() ? `<td style="text-align:center;" onclick="event.stopPropagation()"><input type="checkbox" title="Delivered" ${del ? 'checked' : ''} onchange="toggleCheckDelivered('${d.id}','${k.id}',this.checked)" style="width:15px;height:15px;cursor:pointer;"></td>` : '';
+          return `<tr${isAdmin() ? ` onclick="openCheckModal('${d.id}','${k.id}')" style="cursor:pointer;"` : ''}><td style="color:var(--muted);">${when}</td><td>${keysEsc(k.payableTo || '—')}</td><td>${keysEsc(k.memo || '—')}</td><td style="color:var(--muted);font-size:12px;">${keysEsc(k.notes || '—')}</td><td style="text-align:right;">${checkMoney(k.amount)}</td>${box}</tr>`;
+        }) : '';
+      const logsCount = _sortedLog.length + _checks.length;
 
       // ── Cards: each is {owed, html}; owed cards sort first (stable) ──
       const _delVal = (v, owed) => v === 'Yes' ? '<span style="color:#17703f;">Yes</span>'
@@ -5186,6 +5170,7 @@
         <div class="deal-panel" data-panel="logs" style="display:none;">
           ${paymentsLogHTML}
           ${paperworkLogHTML}
+          ${checksLogHTML}
         </div>
         <div class="deal-panel" data-panel="files" style="display:none;">${filesHTML}</div>
       </div>
@@ -8695,12 +8680,11 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
     // Display-only. Export CSV and Draft Email deliberately stay on openChecksSorted() —
     // the email's deal blocks are ordered by whatever order it's handed, so letting a
     // screen sort reach it would reshuffle the email into something Greg didn't intend.
-    // The two tables keep independent state, and neither touches the Deals page's global
+    // The table keeps its own state, and does not touch the Deals page's global
     // sortCol/sortDir. Column keys here must match the ids on the <th> spans.
-    const checksSort = { open: { col: null, dir: null }, done: { col: null, dir: null } };
+    const checksSort = { open: { col: null, dir: null } };
     const CHECKS_SORT_COLS = {
-      open: ['leaseStart', 'deal', 'landlord', 'amount', 'payableTo', 'memo', 'notes'],
-      done: ['deliveredOn', 'leaseStart', 'deal', 'landlord', 'amount', 'payableTo', 'memo', 'notes']
+      open: ['leaseStart', 'deal', 'landlord', 'amount', 'payableTo', 'memo', 'notes']
     };
 
     // Amount is numeric — a string compare puts $900 above $1,200. Dates are ISO in storage
@@ -8709,7 +8693,6 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
     function checksSortValue(x, col) {
       if (col === 'amount') { const n = parseFloat(x.check.amount); return isNaN(n) ? null : n; }
       if (col === 'leaseStart') return x.deal.leaseStart || null;
-      if (col === 'deliveredOn') return x.check.deliveredDate || null;
       if (col === 'deal') return (x.deal.name || '').toLowerCase() || null;
       if (col === 'landlord') return (x.deal.landlordName || '').toLowerCase() || null;
       return (x.check[col] || '').toLowerCase() || null;
@@ -8759,37 +8742,41 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
 
     function renderChecksPage() {
       const openT = document.getElementById('checks-open-tbody');
-      const doneT = document.getElementById('checks-done-tbody');
-      if (!openT || !doneT) return;
-      const all = allChecks();
-
+      if (!openT) return;
+      // Delivered checks are not listed here (v10.9): each one shows on its deal's Log tab.
       const open = sortChecksRows(openChecksSorted(), 'open');
-      const done = sortChecksRows(all.filter(x => x.check.delivered === 'Yes').sort((a, b) =>
-        (b.check.deliveredDate || '').localeCompare(a.check.deliveredDate || '')), 'done');
       renderChecksSortIcons();
+      const total = open.reduce((s, x) => s + (parseFloat(x.check.amount) || 0), 0);
+      const ttl = document.getElementById('checks-title');
+      if (ttl) ttl.textContent = open.length ? `Checks to Write (${open.length})` : 'Checks to Write';
+      const hd = document.getElementById('checks-towrite-head');
+      if (hd) hd.textContent = open.length ? `To Write · ${open.length} check${open.length === 1 ? '' : 's'} · ${checkMoney(total)}` : 'To Write';
 
-      openT.innerHTML = open.length ? open.map(x => checkRow(x, false)).join('')
-        : `<tr class="empty-row"><td colspan="9"><div class="empty-title">All caught up</div><div class="empty-line">No checks to write.</div></td></tr>`;
-      doneT.innerHTML = done.length ? done.map(x => checkRow(x, true)).join('')
-        : `<tr class="empty-row"><td colspan="10">No delivered checks yet.</td></tr>`;
+      openT.innerHTML = open.length ? open.map(x => checkRow(x)).join('')
+        : `<tr class="empty-row"><td colspan="8"><div class="empty-title">All caught up</div><div class="empty-line">No checks to write.</div></td></tr>`;
       updateChecksBadge();
     }
 
-    function checkRow(x, isDone) {
+    // One line per check (v10.9). A row click opens Edit; Delete lives in that pop-up.
+    function checkRow(x) {
       const d = x.deal, c = x.check;
-      const deliveredCell = isDone
-        ? `<td style="font-size:12.5px;">${c.deliveredDate ? formatDate(c.deliveredDate) : '—'}</td>` : '';
-      return `<tr>${deliveredCell}
-      <td style="font-size:12.5px;">${d.leaseStart ? formatDate(d.leaseStart) : '—'}</td>
-      <td style="font-weight:500;"><span onclick="openDealDetail('${d.id}')" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;">${keysEsc(d.name || 'Untitled Deal')}</span></td>
+      const notes = keysEsc(c.notes || '');
+      return `<tr onclick="openCheckModal('${d.id}','${c.id}')" style="cursor:pointer;">
+      <td class="f-date" style="font-size:12.5px;">${d.leaseStart ? formatDate(d.leaseStart) : '—'}</td>
+      <td class="f-name" style="font-weight:500;"><span onclick="event.stopPropagation();openDealDetail('${d.id}')" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;">${keysEsc(d.name || 'Untitled Deal')}</span></td>
       <td style="font-size:12.5px;">${keysEsc(d.landlordName || '—')}</td>
       <td style="font-weight:600;">${checkMoney(c.amount)}</td>
       <td style="font-size:12.5px;">${keysEsc(c.payableTo || '—')}</td>
       <td style="font-size:12.5px;">${keysEsc(c.memo || '—')}</td>
-      <td style="font-size:12.5px;white-space:pre-wrap;">${keysEsc(c.notes || '—')}</td>
-      <td style="text-align:center;"><input type="checkbox" ${c.delivered === 'Yes' ? 'checked' : ''} onchange="toggleCheckDelivered('${d.id}','${c.id}',this.checked)" style="width:16px;height:16px;cursor:pointer;"></td>
-      <td style="white-space:nowrap;"><button class="btn btn-ghost btn-xs" onclick="openCheckModal('${d.id}','${c.id}')">Edit</button><button class="btn btn-ghost btn-xs" style="color:var(--danger);" onclick="deleteCheck('${d.id}','${c.id}')">Delete</button></td></tr>`;
+      <td style="font-size:12.5px;"><div title="${notes}" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;">${notes || '—'}</div></td>
+      <td style="text-align:center;" onclick="event.stopPropagation()"><input type="checkbox" ${c.delivered === 'Yes' ? 'checked' : ''} onchange="toggleCheckDelivered('${d.id}','${c.id}',this.checked)" style="width:16px;height:16px;cursor:pointer;"></td></tr>`;
     }
+
+    // A check changed while its deal page is open: redraw that page and stay on the Log tab.
+    const refreshDealLogIfOpen = dealId => {
+      const v = document.getElementById('deal-detail-view');
+      if (v && v.style.display !== 'none' && location.hash === '#deal-' + dealId) { openDealDetail(dealId); setDealTab('logs'); }
+    };
 
     function findCheck(dealId, checkId) {
       const deal = (db.deals || []).find(d => d.id === dealId);
@@ -8807,6 +8794,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       deal.lastUpdated = new Date().toISOString();
       await saveRecord('deals', deal);
       renderChecksPage();
+      refreshDealLogIfOpen(dealId);
     }
 
     async function deleteCheck(dealId, checkId) {
@@ -8816,7 +8804,14 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       deal.checks = (deal.checks || []).filter(c => c.id !== checkId);
       deal.lastUpdated = new Date().toISOString();
       await saveRecord('deals', deal);
+      closeCheckModal();
       renderChecksPage();
+      refreshDealLogIfOpen(dealId);
+    }
+
+    // Delete button inside the Edit Check pop-up (v10.9). deleteCheck() asks to confirm.
+    function deleteEditingCheck() {
+      if (_editingCheck) deleteCheck(_editingCheck.dealId, _editingCheck.checkId);
     }
 
     // ══════════════════════════════════════
@@ -9098,6 +9093,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
         checkRows = [blankCheckRow(null)];
       }
       document.getElementById('check-add-row').style.display = c ? 'none' : '';
+      document.getElementById('check-del-btn').style.display = c ? '' : 'none';
       renderCheckRows();
       document.getElementById('check-overlay').classList.add('open');
     }
@@ -9191,10 +9187,11 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       await saveRecord('deals', deal);
       closeCheckModal();
       renderChecksPage();
+      refreshDealLogIfOpen(deal.id);
     }
 
     // ── EXPORT / EMAIL ──
-    // Both cover the outstanding list only — the Delivered table needs no action taken.
+    // Both cover the outstanding list only — delivered checks need no action taken.
 
     function exportChecksCSV() {
       const rows = openChecksSorted();
@@ -9846,7 +9843,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
     // ══════════════════════════════════════
     renderStageSelector();
     // Show the frozen-column edge only once the dashboard table is scrolled sideways.
-    ['dash-tablewrap', 'pay-tablewrap', 'del-tablewrap'].forEach(id => { const w = document.getElementById(id); if (w) w.addEventListener('scroll', () => w.classList.toggle('scrolled', w.scrollLeft > 2), { passive: true }); });
+    ['dash-tablewrap', 'pay-tablewrap', 'del-tablewrap', 'checks-tablewrap'].forEach(id => { const w = document.getElementById(id); if (w) w.addEventListener('scroll', () => w.classList.toggle('scrolled', w.scrollLeft > 2), { passive: true }); });
     rebuildFilters();
     applyFilters();
     renderStats();
