@@ -377,7 +377,7 @@
     /* STAT CARDS */
     .stat-groups {
       display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 5fr);
       gap: 14px;
       margin-bottom: 18px;
     }
@@ -397,14 +397,14 @@
       margin-bottom: 0;
     }
 
-    .stats-row-deals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats-row-deals { grid-template-columns: minmax(0, 1fr); }
     .stats-row-needs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px 14px;
+      padding: 12px 12px;
       box-shadow: none;
       display: flex;
       flex-direction: column;
@@ -421,6 +421,7 @@
     }
 
     .stat-label {
+      white-space: nowrap;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-2);
@@ -443,6 +444,7 @@
     }
 
     .stat-sub {
+      white-space: nowrap;
       font-size: 12px;
       color: var(--muted);
       margin-top: 0;
@@ -465,7 +467,15 @@
     .needs-tile.is-zero .stat-val { color: var(--zero-num); }
     .needs-tile.is-zero .stat-sub { color: var(--muted); }
 
-    .drafts-tile .stat-label::after { content: " \203A"; }
+    .needs-all-clear {
+      grid-column: 1 / -1;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 14px 4px;
+    }
 
     .stat-card.active-filter,
     .stat-card.needs-tile.active-filter,
@@ -615,6 +625,22 @@
     tbody tr:nth-child(even) {
       background: transparent;
     }
+
+    /* Dashboard table: no wrapping; Lease Start + Deal Name frozen on the left, the rest scrolls
+       sideways under them (same pattern as the LoopIn People table). */
+    .frozen-wrap { overflow-x: auto; }
+    .frozen-table { border-collapse: separate; border-spacing: 0; }
+    .frozen-table th, .frozen-table td { white-space: nowrap; }
+    .frozen-table .f-date, .frozen-table .f-name { position: sticky; z-index: 2; background: #fff; }
+    .frozen-table .f-date { left: 0; width: 104px; min-width: 104px; max-width: 104px; }
+    .frozen-table .f-name { left: 104px; }
+    .frozen-table thead .f-date, .frozen-table thead .f-name { z-index: 3; background: var(--table-head); }
+    .frozen-table tbody tr:hover td { background: var(--row-hover); }
+    /* While columns slide under Deal Name, its right edge shows a line and a soft shadow. */
+    .frozen-table .f-name::after { content: ""; position: absolute; top: 0; bottom: -1px; right: -14px; width: 14px;
+      pointer-events: none; border-left: 1px solid var(--row-line); opacity: 0; transition: opacity .15s ease;
+      background: linear-gradient(to right, rgba(15, 25, 45, .16), rgba(15, 25, 45, .05) 40%, rgba(15, 25, 45, 0)); }
+    .frozen-wrap.scrolled .f-name::after { opacity: 1; }
 
     tbody tr:hover {
       background: var(--row-hover);
@@ -786,6 +812,12 @@
     .issue-tag.delivery {
       background: var(--warning-soft);
       color: var(--warning);
+    }
+
+    /* Paperwork still owed in the dashboard Outstanding cell (money stays red). */
+    .issue-tag.paper {
+      background: #fdf0d9;
+      color: #8a5800;
     }
 
     /* Blue, so a reminder never reads as money owed (red) or a delivery (amber). */
@@ -2265,7 +2297,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.1</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v10.2</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -2404,7 +2436,7 @@
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>Export CSV</button>
-              <button class="btn btn-ghost" onclick="openAIDealModal()"
+              <button class="btn btn-ghost" id="ai-fill-btn" onclick="openAIDealModal()"
                 style="display:inline-flex;align-items:center;gap:7px;">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path d="M12 2a10 10 0 1 0 10 10" />
@@ -2424,11 +2456,6 @@
                 <div class="stat-val" id="stat-active">0</div>
                 <div class="stat-sub">upcoming move-ins</div>
               </div>
-              <div class="stat-card clickable drafts-tile" id="stat-drafts-card" onclick="toggleStatFilter('drafts')">
-                <div class="stat-label">Drafts</div>
-                <div class="stat-val" id="stat-drafts">0</div>
-                <div class="stat-sub">incomplete &mdash; opens Drafts</div>
-              </div>
               </div></div>
             <div class="stat-group"><div class="stat-group-title">Needs you</div>
               <div class="stats-row stats-row-needs">
@@ -2443,62 +2470,23 @@
                 <div class="stat-sub" data-sub="past due date">past due date</div>
               </div>
               <div class="stat-card clickable needs-tile" id="stat-broker-card" onclick="toggleStatFilter('broker')">
-                <div class="stat-label">Missing Broker Fee</div>
+                <div class="stat-label">Broker Fee Missing</div>
                 <div class="stat-val warn" id="stat-broker">0</div>
-                <div class="stat-sub" data-sub="broker needed &gt; received">broker needed &gt; received</div>
+                <div class="stat-sub" data-sub="not fully paid">not fully paid</div>
               </div>
               <div class="stat-card clickable needs-tile" id="stat-invoicespending-card" onclick="toggleStatFilter('invoicespending')">
                 <div class="stat-label">Invoices Pending</div>
                 <div class="stat-val warn" id="stat-invoicespending">0</div>
-                <div class="stat-sub" data-sub="sent to landlord, not yet paid">sent to landlord, not yet paid</div>
+                <div class="stat-sub" data-sub="sent, not yet paid">sent, not yet paid</div>
               </div>
               <div class="stat-card clickable needs-tile" id="stat-invoicepastdue-card" onclick="toggleStatFilter('invoicepastdue')">
-                <div class="stat-label">Past Due Invoices &gt; 15 Days</div>
+                <div class="stat-label">Late Invoices</div>
                 <div class="stat-val warn" id="stat-invoicepastdue">0</div>
-                <div class="stat-sub" data-sub="sent 15+ days ago, unpaid">sent 15+ days ago, unpaid</div>
+                <div class="stat-sub" data-sub="unpaid 15+ days">unpaid 15+ days</div>
               </div>
+              <div class="needs-all-clear" id="needs-all-clear"><svg width="14" height="14" fill="none" stroke="#1a7f4b" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>All caught up</div>
               </div></div>
           </div>
-          <!-- AI DEAL CREATOR -->
-          <div id="ai-deal-box"
-            style="background:var(--surface2);border:0;border-radius:8px;padding:12px 14px;margin-bottom:18px;box-shadow:none;">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-              <div>
-                <div style="font-family:var(--font-head);font-size:14px;color:var(--text);font-weight:700;">AI Deal Creator</div>
-                <div style="font-size:11.5px;color:var(--muted);">Describe a deal in plain English — AI will fill out
-                  the form</div>
-              </div>
-              <button onclick="toggleAIBox()"
-                style="margin-left:auto;background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;"
-                title="Collapse">−</button>
-            </div>
-            <div id="ai-input-area">
-              <textarea id="ai-deal-input"
-                placeholder='e.g. "Deal at 123 Main St, Boston MA 02116. Client is Greg Lee, greg@gmail.com. FMR/LMR/Sec Dep is $5,000 each, broker fee $5,000. LMR and sec dep payable to landlord. Lease starts Sept 1 2026."'
-                style="width:100%;min-height:80px;padding:10px 14px;border:1px solid var(--border-strong);border-radius:6px;font-family:var(--font-body);font-size:13px;background:var(--surface);resize:vertical;outline:none;transition:border-color 0.15s;"
-                onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"></textarea>
-              <div style="display:flex;align-items:center;gap:10px;margin-top:10px;">
-                <div style="flex:1;">
-                  <input id="ai-api-key" type="password" placeholder="Anthropic API key (sk-ant-...)"
-                    style="width:100%;padding:8px 12px;border:1px solid var(--border-strong);border-radius:6px;font-family:var(--font-body);font-size:12.5px;background:var(--surface);outline:none;"
-                    onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
-                  <div style="font-size:11px;color:var(--muted);margin-top:3px;">Key saved in your browser. Get one free
-                    at <a href="https://console.anthropic.com" target="_blank"
-                      style="color:var(--accent);">console.anthropic.com</a></div>
-                </div>
-                <button class="btn btn-primary" onclick="runAIDeal()" id="ai-run-btn"
-                  style="white-space:nowrap;height:30px;">
-                  <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <polygon points="5 3 19 12 5 21 5 3" />
-                  </svg>
-                  Create Deal
-                </button>
-              </div>
-              <div id="ai-status"
-                style="display:none;margin-top:8px;font-size:12.5px;padding:8px 12px;border-radius:7px;"></div>
-            </div>
-          </div>
-
 
           <div class="card">
             <div class="card-header">
@@ -2521,11 +2509,11 @@
                 </button>
               </div>
             </div>
-            <div style="overflow-x:auto;">
-              <table>
+            <div class="frozen-wrap" id="dash-tablewrap">
+              <table class="frozen-table">
                 <thead>
                   <tr>
-                    <th onclick="toggleSort('leaseStart')" style="cursor:pointer;user-select:none;"><span
+                    <th class="f-date" onclick="toggleSort('leaseStart')" style="cursor:pointer;user-select:none;"><span
                         style="display:inline-flex;align-items:center;gap:5px;">Lease Start<span
                           id="sort-icon-leaseStart"
                           style="display:inline-flex;flex-direction:column;gap:1px;opacity:0.4;"><svg width="8"
@@ -2534,7 +2522,7 @@
                           </svg><svg width="8" height="5" viewBox="0 0 8 5" fill="currentColor">
                             <path d="M4 5L0 0H8z" />
                           </svg></span></span></th>
-                    <th onclick="toggleSort('name')" style="cursor:pointer;user-select:none;"><span
+                    <th class="f-name" onclick="toggleSort('name')" style="cursor:pointer;user-select:none;"><span
                         style="display:inline-flex;align-items:center;gap:5px;">Deal Name<span id="sort-icon-name"
                           style="display:inline-flex;flex-direction:column;gap:1px;opacity:0.4;"><svg width="8"
                             height="5" viewBox="0 0 8 5" fill="currentColor">
@@ -2542,6 +2530,7 @@
                           </svg><svg width="8" height="5" viewBox="0 0 8 5" fill="currentColor">
                             <path d="M4 5L0 0H8z" />
                           </svg></span></span></th>
+                    <th>Client</th>
                     <th onclick="toggleSort('landlord')" style="cursor:pointer;user-select:none;"><span
                         style="display:inline-flex;align-items:center;gap:5px;">Landlord<span id="sort-icon-landlord"
                           style="display:inline-flex;flex-direction:column;gap:1px;opacity:0.4;"><svg width="8"
@@ -2567,7 +2556,7 @@
                             <path d="M4 5L0 0H8z" />
                           </svg></span></span></th>
                     <th onclick="toggleSort('payments')" style="cursor:pointer;user-select:none;"><span
-                        style="display:inline-flex;align-items:center;gap:5px;">Payments Outstanding<span
+                        style="display:inline-flex;align-items:center;gap:5px;">Outstanding<span
                           id="sort-icon-payments"
                           style="display:inline-flex;flex-direction:column;gap:1px;opacity:0.4;"><svg width="8"
                             height="5" viewBox="0 0 8 5" fill="currentColor">
@@ -3191,6 +3180,20 @@
               <button class="btn btn-ghost" id="settings-discard" onclick="settingsDiscard()">Discard</button>
               <button class="btn btn-primary" id="settings-save" onclick="saveStageSettings()" disabled>Save changes</button>
             </span>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div style="padding:16px 14px 12px;">
+            <div style="font-family:var(--font-head);font-size:15px;margin-bottom:2px;">AI key</div>
+          </div>
+          <div style="padding:0 14px 16px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <input type="password" id="settings-ai-key" placeholder="sk-ant-…" autocomplete="off" aria-label="Anthropic API key" style="height:32px;flex:1;max-width:420px;">
+              <button class="btn btn-primary btn-sm" onclick="saveSettingsAIKey()">Save key</button>
+              <button class="btn btn-ghost btn-sm" onclick="removeSettingsAIKey()">Remove key</button>
+            </div>
+            <div id="settings-ai-key-status" style="margin-top:8px;font-size:12.5px;color:var(--text-2);"></div>
+            <div style="margin-top:4px;font-size:12.5px;color:var(--muted);">Saved in this browser only. It is not stored in the CRM database. <a href="https://console.anthropic.com" target="_blank" rel="noopener" style="color:var(--accent);">console.anthropic.com</a></div>
           </div>
         </div>
       </div>
@@ -3975,20 +3978,11 @@
       <p style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6;">Describe the deal in plain
         English — AI will fill in the deal form for you to review before saving.</p>
 
-      <!-- API Key setup -->
-      <div id="ai-key-section"
-        style="margin-bottom:14px;padding:12px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
-        <div
-          style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);margin-bottom:6px;">
-          Anthropic API Key</div>
-        <div style="display:flex;gap:8px;">
-          <input type="password" id="ai-api-key" placeholder="sk-ant-..."
-            style="flex:1;padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;font-family:var(--font-body);font-size:13px;background:var(--bg);">
-          <button class="btn btn-ghost btn-sm" onclick="saveAIKey()">Save</button>
-        </div>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Get your key at <a
-            href="https://console.anthropic.com" target="_blank" style="color:#000;">console.anthropic.com</a> — saved
-          locally, never sent anywhere except Anthropic.</div>
+      <!-- No-key notice (shown instead of a key box; the key lives in Settings) -->
+      <div id="ai-nokey"
+        style="display:none;align-items:center;gap:12px;margin-bottom:14px;padding:12px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);font-size:13px;color:var(--text);">
+        <span style="flex:1;">Add your Anthropic API key in Settings to use AI Fill.</span>
+        <button class="btn btn-outline btn-sm" onclick="closeAIDealModal(); showPage('settings', document.querySelector('[data-page=settings]'))">Open Settings</button>
       </div>
 
       <div class="form-group" style="margin-bottom:12px;">
@@ -3999,6 +3993,8 @@
       <div id="ai-error"
         style="display:none;background:#fdf0ef;color:#c0392b;border:1px solid #f5c6c2;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:12px;">
       </div>
+      <div id="ai-status"
+        style="display:none;margin-bottom:12px;font-size:12.5px;padding:8px 12px;border-radius:7px;"></div>
       <div id="ai-loading" style="display:none;margin-bottom:12px;">
         <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
@@ -4014,7 +4010,7 @@
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button class="btn btn-ghost" onclick="closeAIDealModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="runAIDeal()" style="display:inline-flex;align-items:center;gap:7px;">
+        <button class="btn btn-primary" id="ai-run-btn" onclick="runAIDeal()" style="display:inline-flex;align-items:center;gap:7px;">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <polygon points="5 3 19 12 5 21 5 3" />
           </svg>
@@ -4483,7 +4479,7 @@
       if (p === 'archived') renderArchivedTable();
       if (p === 'drafts') renderDraftsTable();
       if (p === 'requests') renderRequestsTable();
-      if (p === 'settings') { settingsDraft = STAGES.map(s => ({ ...s })); renderSettingsPage(); }
+      if (p === 'settings') { settingsDraft = STAGES.map(s => ({ ...s })); renderSettingsPage(); paintSettingsAIKeyStatus(); }
       if (!skipHash && location.hash !== '#' + p) history.pushState(null, '', '#' + p);
     }
 
@@ -4575,11 +4571,9 @@
     function renderStats() {
       // ⚠️ `live` now excludes drafts as well as archived. The dashboard list no longer shows
       // drafts (v9.2), so a money tile counting them would report a number that clicking it
-      // cannot display. Drafts get their own tile, which routes to the Drafts tab instead.
+      // cannot display. Drafts live on the Drafts tab (no dashboard tile).
       const live = db.deals.filter(d => d.status === 'active');
       document.getElementById('stat-active').textContent = live.filter(isUpcoming).length;
-      const draftsEl = document.getElementById('stat-drafts');
-      if (draftsEl) draftsEl.textContent = db.deals.filter(d => d.status === 'draft').length;
       const dueSoonCount = live.filter(d => isDueSoon(d, 15)).length;
       const overdueCount = live.filter(d => isOverdue(d)).length;
       const duesoonEl = document.getElementById('stat-duesoon');
@@ -4603,23 +4597,40 @@
     }
 
     // Dim a "Needs you" tile when its count is 0 and swap its caption to "All caught up".
+    const NEEDS_KEYS = ['duesoon', 'overdue', 'broker', 'invoicespending', 'invoicepastdue'];
+    const _needsCounts = {};
     function setTileZero(key, count) {
       const card = document.getElementById('stat-' + key + '-card');
       if (!card) return;
+      _needsCounts[key] = count;
       card.classList.toggle('is-zero', count === 0);
       const sub = card.querySelector('.stat-sub');
       if (sub) sub.textContent = count === 0 ? 'All caught up' : sub.dataset.sub;
+      paintNeedsTiles();
+    }
+
+    // Hide each "Needs you" tile that is 0 (unless it is the active filter). If none are
+    // left, show the one-line "All caught up" note in their place.
+    function paintNeedsTiles() {
+      let shown = 0;
+      NEEDS_KEYS.forEach(k => {
+        const card = document.getElementById('stat-' + k + '-card');
+        if (!card) return;
+        const hide = _needsCounts[k] === 0 && activeStatFilter !== k;
+        card.style.display = hide ? 'none' : '';
+        if (!hide) shown++;
+      });
+      const clear = document.getElementById('needs-all-clear');
+      if (clear) clear.style.display = shown === 0 ? 'flex' : 'none';
     }
 
     function toggleStatFilter(type) {
-      // The Drafts tile is a shortcut, not a filter — drafts are excluded from the dashboard
-      // list entirely (v9.2), so filtering to them here would always render an empty table.
-      if (type === 'drafts') { showPage('drafts', document.querySelector('[data-page=drafts]')); return; }
       if (activeStatFilter === type) activeStatFilter = null; else activeStatFilter = type;
       ['active', 'duesoon', 'overdue', 'broker', 'invoicespending', 'invoicepastdue'].forEach(k => {
         const card = document.getElementById('stat-' + k + '-card');
         if (card) card.classList.toggle('active-filter', activeStatFilter === k);
       });
+      paintNeedsTiles();
       applyFilters();
     }
 
@@ -4686,6 +4697,15 @@
           if (av > bv) return sortDir === 'asc' ? 1 : -1;
           return 0;
         });
+      } else {
+        // Default order: soonest lease start first; deals with no lease start go last.
+        rows.sort((a, b) => {
+          const av = a.leaseStart || '', bv = b.leaseStart || '';
+          if (!av && !bv) return 0;
+          if (!av) return 1;
+          if (!bv) return -1;
+          return av < bv ? -1 : av > bv ? 1 : 0;
+        });
       }
       const liveCount = db.deals.filter(d => d.status !== 'archived').length;
       // The dashboard is upcoming-only unless something lifted that (see `narrowing` above),
@@ -4705,6 +4725,7 @@
       document.getElementById('filter-search').value = '';
       activeStatFilter = null; activeFilters = [];
       ['active', 'duesoon', 'overdue', 'broker', 'invoicespending', 'invoicepastdue'].forEach(k => document.getElementById('stat-' + k + '-card')?.classList.remove('active-filter'));
+      paintNeedsTiles();
       renderFilterRows(); renderFilterChips(); applyFilters();
     }
 
@@ -4715,15 +4736,23 @@
       if (rows === undefined) { applyFilters(); return; }
       const tbody = document.getElementById('deals-tbody');
       if (!rows.length) {
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="8">No deals match your filters.</td></tr>`;
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="9">No deals match your filters.</td></tr>`;
         return;
       }
       tbody.innerHTML = rows.map(d => {
         const stage = dealStage(d);
-        const payIss = getPaymentIssues(d);
-        const payCell = payIss.length
-          ? payIss.map(p => `<span class="issue-tag payment" style="margin:2px 2px 2px 0;display:inline-block;">${p}</span>`).join('')
+        // Money owed = red tag; paperwork owed (cosigner form, signed lease) = amber tag.
+        // Same two lists getPaymentIssues() is built from, so the set of items is unchanged.
+        const moneyIss = getPaymentOnlyIssues(d);
+        const paperIss = getPaperworkIssues(d);
+        const payCell = (moneyIss.length || paperIss.length)
+          ? moneyIss.map(p => `<span class="issue-tag payment" style="margin:2px 2px 2px 0;display:inline-block;">${p}</span>`).join('')
+            + paperIss.map(p => `<span class="issue-tag paper" style="margin:2px 2px 2px 0;display:inline-block;">${p}</span>`).join('')
           : `<span class="badge badge-active">✓ All Paid</span>`;
+        const cls = d.clients || [];
+        const clientCell = cls.length
+          ? keysEsc(cls[0].name || '—') + (cls.length > 1 ? ` <span style="color:var(--muted);">+${cls.length - 1}</span>` : '')
+          : '—';
         // Sits UNDER the payment pills / "All Paid" rather than replacing them: most deals
         // owing a check read "✓ All Paid", which is true of the tenant and misleading about us.
         const chkN = openCheckCount(d);
@@ -4731,16 +4760,16 @@
           ? `<div style="margin-top:5px;"><span class="issue-tag checks">${chkN} Check${chkN > 1 ? 's' : ''} Required</span></div>`
           : '';
         return `<tr onclick="openDealDetail('${d.id}')">
-      <td>${formatDate(d.leaseStart)}</td>
-      <td style="font-weight:500;">${d.name || '—'}</td>
+      <td class="f-date">${formatDate(d.leaseStart)}</td>
+      <td class="f-name" style="font-weight:500;">${d.name || '—'}</td>
+      <td>${clientCell}</td>
       <td>${d.landlordName || '—'}</td>
       <td>${d.agentName || '—'}</td>
       <td>${stageTag(stage)}${hasOpenReminder(d) ? `<div style="margin-top:5px;"><span class="issue-tag reminder">Reminder Set</span></div>` : ''}</td>
-      <td style="max-width:220px;">${payCell}${checksPill}</td>
+      <td>${payCell}${checksPill}</td>
       <td style="white-space:nowrap;color:var(--muted);font-size:12px;">${relativeDate(d.lastUpdated)}</td>
       <td onclick="event.stopPropagation()" style="white-space:nowrap;">
         <button class="btn btn-ghost btn-xs" onclick="editDeal('${d.id}')">Edit</button>
-        <button class="btn btn-ghost btn-xs" style="margin-left:4px;" onclick="openArchiveModal('${d.id}')">Archive</button>
       </td>
     </tr>`;
       }).join('');
@@ -5640,8 +5669,9 @@
       const diff = Math.round((today - thenDay) / 86400000);
       if (diff === 0) return 'Today';
       if (diff === 1) return 'Yesterday';
-      if (diff < 7) return diff + ' days ago';
-      return then.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const opts = { month: 'short', day: 'numeric' };
+      if (then.getFullYear() !== today.getFullYear()) opts.year = 'numeric';
+      return then.toLocaleDateString('en-US', opts);
     }
 
     function toggleHamburger() {
@@ -6651,6 +6681,7 @@
         // Show all tabs including Edit Requests
         document.getElementById('nav-requests').style.display = '';
         document.getElementById('nav-settings').style.display = '';
+        document.getElementById('ai-fill-btn').style.display = '';
         // Writing checks is an office function. Agents are also RLS-limited to their own
         // deals, so their count would be a partial number presented as a total.
         document.getElementById('nav-checks').style.display = '';
@@ -6663,6 +6694,7 @@
         // Agent: hide admin-only tabs
         document.getElementById('nav-requests').style.display = 'none';
         document.getElementById('nav-settings').style.display = 'none';
+        document.getElementById('ai-fill-btn').style.display = 'none';
         document.getElementById('nav-checks').style.display = 'none';
         document.getElementById('nav-invoices').style.display = 'none';
         // Reminders stay visible for agents: db.deals is filtered to their own deals just
@@ -6809,44 +6841,60 @@
     // ══════════════════════════════════════
     // AI DEAL CREATOR
     // ══════════════════════════════════════
-    function toggleAIBox() {
-      const area = document.getElementById('ai-input-area');
-      const btn = document.querySelector('[onclick="toggleAIBox()"]');
-      const hidden = area.style.display === 'none';
-      area.style.display = hidden ? '' : 'none';
-      btn.textContent = hidden ? '−' : '+';
-    }
+    // One storage key: ai_api_key. Older builds saved the dashboard panel's key as
+    // crm_anthropic_key; copy it over once (the old key stays, harmless).
+    (function migrateAIKey() {
+      try {
+        if (!localStorage.getItem('ai_api_key')) {
+          const old = localStorage.getItem('crm_anthropic_key');
+          if (old) localStorage.setItem('ai_api_key', old);
+        }
+      } catch (e) { /* storage blocked: AI Fill simply shows the no-key note */ }
+    })();
 
-    window.addEventListener('load', () => {
-      const saved = localStorage.getItem('crm_anthropic_key');
-      if (saved) document.getElementById('ai-api-key').value = saved;
-    });
+    // Settings page: AI key card (static markup, so typing is never wiped by a re-render)
+    function paintSettingsAIKeyStatus() {
+      const el = document.getElementById('settings-ai-key-status');
+      if (el) el.textContent = localStorage.getItem('ai_api_key') ? 'A key is saved.' : 'No key saved.';
+    }
+    function saveSettingsAIKey() {
+      const inp = document.getElementById('settings-ai-key');
+      const key = (inp?.value || '').trim();
+      if (!key) { showToast('Paste an API key first.'); return; }
+      localStorage.setItem('ai_api_key', key);
+      inp.value = '';
+      paintSettingsAIKeyStatus();
+      showToast('API key saved.');
+    }
+    function removeSettingsAIKey() {
+      localStorage.removeItem('ai_api_key');
+      const inp = document.getElementById('settings-ai-key');
+      if (inp) inp.value = '';
+      paintSettingsAIKeyStatus();
+      showToast('API key removed.');
+    }
 
     // ══════════════════════════════════════
     // AI DEAL BUILDER
     // ══════════════════════════════════════
     function openAIDealModal() {
-      const saved = localStorage.getItem('ai_api_key');
-      if (saved) {
-        document.getElementById('ai-api-key').value = saved;
-        document.getElementById('ai-key-section').style.display = 'none';
-      } else {
-        document.getElementById('ai-key-section').style.display = '';
-      }
-      document.getElementById('ai-deal-input').value = '';
+      if (!isAdmin()) return;
+      const hasKey = !!localStorage.getItem('ai_api_key');
+      const input = document.getElementById('ai-deal-input');
+      const runBtn = document.getElementById('ai-run-btn');
+      document.getElementById('ai-nokey').style.display = hasKey ? 'none' : 'flex';
+      input.disabled = !hasKey;
+      runBtn.disabled = !hasKey;
+      runBtn.style.opacity = hasKey ? '' : '0.5';
+      input.value = '';
       document.getElementById('ai-error').style.display = 'none';
       document.getElementById('ai-loading').style.display = 'none';
+      hideInlineAIStatus();
       document.getElementById('ai-deal-overlay').classList.add('open');
-      setTimeout(() => document.getElementById('ai-deal-input').focus(), 100);
+      if (hasKey) setTimeout(() => input.focus(), 100);
     }
     function closeAIDealModal() {
       document.getElementById('ai-deal-overlay').classList.remove('open');
-    }
-    function saveAIKey() {
-      const key = document.getElementById('ai-api-key').value.trim();
-      if (!key) return;
-      localStorage.setItem('ai_api_key', key);
-      document.getElementById('ai-key-section').style.display = 'none';
     }
 
     function setAIStatus(text, progress) {
@@ -6864,7 +6912,7 @@
         error: { bg: '#fdf0ef', border: '#f5c6c2', color: '#c0392b' }
       };
       const c = colors[type] || colors.working;
-      el.style.cssText = `display:block;margin-top:8px;font-size:12.5px;padding:9px 14px;border-radius:7px;background:${c.bg};border:1px solid ${c.border};color:${c.color};display:flex;align-items:center;gap:8px;`;
+      el.style.cssText = `margin-bottom:12px;font-size:12.5px;padding:9px 14px;border-radius:7px;background:${c.bg};border:1px solid ${c.border};color:${c.color};display:flex;align-items:center;gap:8px;`;
       el.innerHTML = msg;
     }
     function hideInlineAIStatus() {
@@ -6873,8 +6921,8 @@
     }
 
     async function runAIDeal() {
-      const apiKey = localStorage.getItem('ai_api_key') || document.getElementById('ai-api-key').value.trim();
-      if (!apiKey) { showInlineAIStatus('⚠️ Please enter your Anthropic API key first.', 'error'); return; }
+      const apiKey = localStorage.getItem('ai_api_key');
+      if (!apiKey) { showInlineAIStatus('⚠️ Add your Anthropic API key in Settings first.', 'error'); return; }
 
       const text = document.getElementById('ai-deal-input').value.trim();
       if (!text) { showInlineAIStatus('⚠️ Please describe the deal first.', 'error'); return; }
@@ -7015,7 +7063,8 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
         await new Promise(r => setTimeout(r, 1200)); // show success briefly
         hideInlineAIStatus();
 
-        // Pre-fill the deal modal
+        // Pre-fill the deal modal (close the AI pop-up first so it does not sit over the form)
+        closeAIDealModal();
         openDealModal();
         setTimeout(() => applyAIDeal(deal), 100);
 
@@ -9729,6 +9778,8 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
 
     // ══════════════════════════════════════
     renderStageSelector();
+    // Show the frozen-column edge only once the dashboard table is scrolled sideways.
+    (function () { const w = document.getElementById('dash-tablewrap'); if (w) w.addEventListener('scroll', () => w.classList.toggle('scrolled', w.scrollLeft > 2), { passive: true }); })();
     rebuildFilters();
     applyFilters();
     renderStats();
