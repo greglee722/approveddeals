@@ -8,44 +8,47 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f8f9fa;
       --surface: #ffffff;
-      --surface2: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --accent: #6366f1;
-      --accent-hover: #4f46e5;
-      --accent-soft: rgba(99, 102, 241, 0.12);
-      --accent-ring: rgba(99, 102, 241, 0.15);
+      --surface2: #f4f6f8;
+      --border: #e3e8ed;
+      --border-strong: #d3d9df;
+      --accent: #173950;
+      --accent-hover: #0f2738;
+      --accent-soft: #e8eef3;
+      --accent-ring: rgba(23, 57, 80, 0.14);
+      --navy-line: #d6e0e8;
       --accent2: #334155;
-      --navy: #0f172a;
+      --navy: #173950;
       --navy-2: #1e293b;
-      --text: #0f172a;
-      --text-2: #334155;
-      --muted: #64748b;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --success: #16a34a;
-      --success-soft: #dcfce7;
-      --warning: #ca8a04;
-      --warning-soft: #fef9c3;
+      --topbar: #3a3733;
+      --danger-line: #efc4bf;
+      --text: #3d3d3d;
+      --text-2: #3b4a57;
+      --muted: #6f7780;
+      --danger: #d0392f;
+      --danger-soft: #fbe9e7;
+      --success: #23834f;
+      --success-soft: #e4f4eb;
+      --warning: #b97500;
+      --warning-soft: #fdf3df;
       /* v7.5: the "landlord handles keys" state on the Key Instructions tab. The palette had
          no blue that wasn't --accent (a UI colour), and reusing --accent for a status would
          make a completed row look like a selected one. */
-      --info: #2563eb;
-      --info-soft: #dbeafe;
+      --info: #1a5fb4;
+      --info-soft: #e3effc;
       --radius: 12px;
-      --radius-sm: 8px;
+      --radius-sm: 6px;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
       --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.12), 0 8px 16px rgba(15, 23, 42, 0.06);
       --font-head: 'Inter', system-ui, -apple-system, sans-serif;
-      --font-body: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
     * {
@@ -58,7 +61,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-body);
-      font-size: 14px;
+      font-size: 13px;
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -66,7 +69,7 @@
 
     /* HEADER */
     #header {
-      background: var(--navy);
+      background: var(--topbar);
       color: #fff;
       padding: 0 36px;
       display: flex;
@@ -196,7 +199,7 @@
     }
 
     .btn-outline {
-      background: #fff;
+      background: var(--surface);
       color: var(--accent);
       border: 1px solid var(--accent);
     }
@@ -206,7 +209,7 @@
     }
 
     .btn-ghost {
-      background: #fff;
+      background: var(--surface);
       color: var(--text-2);
       border: 1px solid var(--border);
     }
@@ -219,11 +222,11 @@
     .btn-danger {
       background: var(--danger-soft);
       color: var(--danger);
-      border: 1px solid #fecaca;
+      border: 1px solid var(--danger-line);
     }
 
     .btn-danger:hover {
-      background: #fecaca;
+      background: var(--danger-line);
     }
 
     .btn-sm {
@@ -315,7 +318,7 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      background: #fff;
+      background: var(--surface);
     }
 
     .card-title {
@@ -339,7 +342,7 @@
 
     .filter-select {
       padding: 7px 10px;
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       color: var(--text);
@@ -382,7 +385,7 @@
 
     .search-input {
       padding: 7px 10px 7px 32px;
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       color: var(--text);
@@ -432,7 +435,7 @@
     }
 
     tbody tr:hover {
-      background: #eff6ff;
+      background: var(--surface2);
     }
 
     tbody td {
@@ -465,8 +468,8 @@
     }
 
     .badge-active {
-      background: #dcfce7;
-      color: #16a34a;
+      background: var(--success-soft);
+      color: var(--success);
     }
 
     .badge-draft {
@@ -502,7 +505,7 @@
       border-radius: var(--radius);
       overflow: hidden;
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface);
       box-shadow: var(--shadow);
     }
 
@@ -521,7 +524,7 @@
       justify-content: center;
       gap: 6px;
       position: relative;
-      background: #fff;
+      background: var(--surface);
     }
 
     .stage-step:last-child {
@@ -563,7 +566,7 @@
 
     /* PAYMENTS/DELIVERY TABLE EXTRAS */
     .payment-row-warn td {
-      background: #fffbeb !important;
+      background: var(--warning-soft) !important;
     }
 
     .issue-list {
@@ -748,7 +751,7 @@
     select,
     textarea {
       padding: 9px 12px;
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       color: var(--text);
@@ -764,7 +767,7 @@
     textarea:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-ring);
-      background: #fff;
+      background: var(--surface);
     }
 
     textarea {
@@ -855,7 +858,7 @@
       gap: 6px;
       background: var(--accent-soft);
       color: var(--accent-hover);
-      border: 1px solid rgba(99, 102, 241, 0.25);
+      border: 1px solid var(--navy-line);
       padding: 4px 10px;
       border-radius: 20px;
       font-size: 12px;
@@ -996,7 +999,7 @@
       right: -60px;
       width: 240px;
       height: 240px;
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(23, 57, 80, 0.25) 0%, transparent 70%);
       pointer-events: none;
     }
 
@@ -1132,7 +1135,7 @@
       padding: 8px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface);
       margin-bottom: 7px;
       gap: 10px;
     }
@@ -1158,7 +1161,7 @@
     }
 
     .attachment-view-btn {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 6px;
       cursor: pointer;
@@ -1340,7 +1343,7 @@
       align-items: center;
       gap: 6px;
       padding: 7px 12px;
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       cursor: pointer;
@@ -1651,11 +1654,11 @@
     }
 
     .import-preview tr.will-update td {
-      background: #fef9c3;
+      background: var(--warning-soft);
     }
 
     .import-preview tr.will-create td {
-      background: #dcfce7;
+      background: var(--success-soft);
     }
 
     .import-summary {
@@ -1705,7 +1708,7 @@
       font-weight: 700;
       border: 1.5px solid var(--border);
       color: var(--muted);
-      background: #fff;
+      background: var(--surface);
     }
 
     .step-dot.active {
@@ -1731,7 +1734,6 @@
     /* ── ARCHIVE TAB ── */
     .nav-tab.archive-tab {
       color: rgba(255, 255, 255, 0.5);
-      font-style: italic;
     }
 
     .nav-tab.archive-tab.active {
@@ -1790,8 +1792,8 @@
 
     /* ── PAYMENT HIGHLIGHT ── */
     .payment-warn {
-      background: #fef2f2 !important;
-      border-color: #fecaca !important;
+      background: var(--danger-soft) !important;
+      border-color: var(--danger-line) !important;
     }
 
     /* ── INVOICE PRINT ── */
@@ -1813,7 +1815,7 @@
       min-height: 100vh;
       background: var(--bg);
       padding: 40px;
-      background-image: radial-gradient(circle at 20% 10%, rgba(99, 102, 241, 0.06) 0%, transparent 50%),
+      background-image: radial-gradient(circle at 20% 10%, rgba(23, 57, 80, 0.06) 0%, transparent 50%),
         radial-gradient(circle at 80% 90%, rgba(59, 130, 246, 0.06) 0%, transparent 50%);
     }
 
@@ -1856,7 +1858,7 @@
       gap: 12px;
       width: 100%;
       padding: 12px 24px;
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       font-family: var(--font-body);
@@ -1876,7 +1878,7 @@
     .auth-error {
       background: var(--danger-soft);
       color: var(--danger);
-      border: 1px solid #fecaca;
+      border: 1px solid var(--danger-line);
       border-radius: var(--radius-sm);
       padding: 10px 14px;
       font-size: 13px;
@@ -1979,7 +1981,7 @@
 
     /* USER BAR */
     #user-bar {
-      background: #fff;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 6px 36px;
       display: none;
@@ -2062,7 +2064,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v9.4</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v9.5</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
