@@ -34,6 +34,11 @@
       --needs-sub: #6f5f40;
       --zero-num: #9aa3ab;
       --zero-bg: #f8f9fa;
+      --table-head: #eef2f5; --row-line: #eceef0; --row-hover: #f8fafb; --btn-line: #d6d5d0;
+      --danger-text: #a32b22; --orange-bg: #fde8dc; --orange-text: #9c4114;
+      --stage0-bg: #fdf0d9; --stage0-text: #8a5800; --stage0-dot: #e39a12;
+      --stage1-bg: #e2f4ea; --stage1-text: #17703f; --stage1-dot: #2ea36a;
+      --stage2-bg: #173950; --stage2-text: #fff; --stage2-dot: #7fa2c2;
       --text: #3d3d3d;
       --text-2: #3b4a57;
       --muted: #6f7780;
@@ -476,13 +481,13 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      border-radius: 8px;
+      box-shadow: none;
       overflow: hidden;
     }
 
     .card-header {
-      padding: 14px 20px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -494,9 +499,9 @@
 
     .card-title {
       font-family: var(--font-head);
-      font-size: 15px;
+      font-size: 16px;
       color: var(--text);
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
       letter-spacing: -0.01em;
     }
@@ -555,13 +560,15 @@
     }
 
     .search-input {
-      padding: 7px 10px 7px 32px;
+      height: 32px;
+      box-sizing: border-box;
+      padding: 0 10px 0 32px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
       color: var(--text);
       font-family: var(--font-body);
-      font-size: 12.5px;
+      font-size: 13px;
       outline: none;
       transition: all 0.15s;
       width: 200px;
@@ -580,47 +587,51 @@
 
     thead th {
       text-align: left;
-      padding: 10px 14px;
-      font-size: 11px;
+      padding: 9px 10px;
+      font-size: 10.5px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.04em;
+      color: var(--text-2);
+      border-bottom: 0;
       font-weight: 600;
-      background: var(--surface2);
+      background: var(--table-head);
       white-space: nowrap;
     }
 
     tbody tr {
-      border-bottom: 1px solid var(--border);
+      border-bottom: 0;
       cursor: pointer;
       transition: background 0.1s;
     }
 
-    tbody tr:last-child {
-      border-bottom: none;
+    tbody tr:last-child td {
+      border-bottom: 0;
     }
 
     tbody tr:nth-child(even) {
-      background: #f8fafc;
+      background: transparent;
     }
 
     tbody tr:hover {
-      background: var(--surface2);
+      background: var(--row-hover);
     }
 
     tbody td {
-      padding: 12px 14px;
+      padding: 10px;
+      border-bottom: 1px solid var(--row-line);
       vertical-align: middle;
     }
 
     .empty-row td {
       text-align: center;
-      padding: 48px;
+      padding: 32px 16px;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       cursor: default;
     }
+
+    .empty-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .empty-line { font-size: 13px; color: var(--muted); }
 
     .empty-row:hover td,
     .empty-row:nth-child(even) {
@@ -631,10 +642,11 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: 11.5px;
-      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      gap: 5px;
       white-space: nowrap;
     }
 
@@ -649,23 +661,52 @@
     }
 
     .badge-stage-0 {
-      background: #dbeafe;
-      color: #1d4ed8;
+      background: var(--stage0-bg);
+      color: var(--stage0-text);
     }
 
     /* Approved Deal */
     .badge-stage-1 {
-      background: #ede9fe;
-      color: #6d28d9;
+      background: var(--stage1-bg);
+      color: var(--stage1-text);
     }
 
     /* Ready For Keys */
     .badge-stage-2 {
-      background: #d1fae5;
-      color: #047857;
+      background: var(--stage2-bg);
+      color: var(--stage2-text);
     }
 
     /* Closed */
+
+    .badge-stage-0::before, .badge-stage-1::before, .badge-stage-2::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .badge-stage-0::before { background: var(--stage0-dot); }
+    .badge-stage-1::before { background: var(--stage1-dot); }
+    .badge-stage-2::before { background: var(--stage2-dot); }
+
+    /* Row buttons: scoped to tables so buttons elsewhere are untouched. */
+    table .btn-sm, td .btn {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: none;
+    }
+    table .btn-ghost, table .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--btn-line);
+      color: var(--text);
+    }
+    table .btn-ghost:hover, table .btn-outline:hover {
+      border-color: var(--accent);
+    }
 
     /* STAGE BAR */
     .stage-bar {
@@ -748,16 +789,16 @@
 
     .issue-tag {
       font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 4px;
+      padding: 1px 7px;
+      border-radius: 5px;
       display: inline-block;
       white-space: nowrap;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .issue-tag.payment {
       background: var(--danger-soft);
-      color: var(--danger);
+      color: var(--danger-text);
     }
 
     .issue-tag.delivery {
@@ -771,11 +812,12 @@
       color: var(--info);
     }
 
-    /* Amber. Red in this cell means the tenant still owes US; a check we owe the LANDLORD is
+    /* Orange keeps a check we owe the landlord apart from red money owed to us and amber delivery.
+       Red in this cell means the tenant still owes US; a check we owe the LANDLORD is
        a different obligation and has to stay legible sitting directly beneath those. */
     .issue-tag.checks {
-      background: var(--warning-soft);
-      color: var(--warning);
+      background: var(--orange-bg);
+      color: var(--orange-text);
     }
 
     /* MODAL OVERLAY */
@@ -1513,10 +1555,12 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 12px;
+      height: 32px;
+      box-sizing: border-box;
+      padding: 0 10px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border: 1px solid var(--btn-line);
+      border-radius: 6px;
       cursor: pointer;
       font-family: var(--font-body);
       font-size: 13px;
@@ -2242,7 +2286,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v9.7</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v9.8</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -4587,7 +4631,7 @@
     function renderPaymentsTable() {
       const tbody = document.getElementById('payments-tbody');
       const rows = db.deals.filter(d => d.status === 'active' && getPaymentIssues(d).length > 0);
-      if (!rows.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="7">No outstanding payments — all caught up!</td></tr>`; return; }
+      if (!rows.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-title">All caught up</div><div class="empty-line">No deal owes a payment or paperwork.</div></td></tr>`; return; }
       tbody.innerHTML = rows.map(d => {
         const issues = getPaymentIssues(d);
         const stage = d.stage || 0;
@@ -4612,7 +4656,7 @@
     function renderDeliveryTable() {
       const tbody = document.getElementById('delivery-tbody');
       const rows = db.deals.filter(d => d.status === 'active' && getDeliveryIssues(d).length > 0);
-      if (!rows.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="7">No pending deliveries — all delivered!</td></tr>`; return; }
+      if (!rows.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-title">All caught up</div><div class="empty-line">Nothing is waiting for delivery.</div></td></tr>`; return; }
       tbody.innerHTML = rows.map(d => {
         const issues = getDeliveryIssues(d);
         const stage = d.stage || 0;
@@ -6605,16 +6649,16 @@
       if (!tbody) return;
       const rows = [...(db.edit_requests || [])].sort((a, b) => a.requestedAt < b.requestedAt ? 1 : -1);
       if (!rows.length) {
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="6">No edit requests yet.</td></tr>`;
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="6"><div class="empty-title">All caught up</div><div class="empty-line">No edit requests are waiting.</div></td></tr>`;
         return;
       }
       tbody.innerHTML = rows.map(r => {
         const dt = r.requestedAt ? new Date(r.requestedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
         const statusBadge = r.status === 'pending'
-          ? '<span class="badge" style="background:#fef3cd;color:#8a6000;">Pending</span>'
+          ? '<span class="badge" style="background:var(--warning-soft);color:var(--warning);">Pending</span>'
           : r.status === 'approved'
             ? '<span class="badge badge-active">Approved</span>'
-            : '<span class="badge" style="background:#fdf0ef;color:#c0392b;">Rejected</span>';
+            : '<span class="badge" style="background:var(--danger-soft);color:var(--danger-text);">Rejected</span>';
         const actions = r.status === 'pending' ? `
       <button class="btn btn-primary btn-xs" onclick="approveEditRequest('${r.id}')">Approve</button>
       <button class="btn btn-danger btn-xs" style="margin-left:4px;" onclick="rejectEditRequest('${r.id}')">Reject</button>` : '';
@@ -8325,7 +8369,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       renderChecksSortIcons();
 
       openT.innerHTML = open.length ? open.map(x => checkRow(x, false)).join('')
-        : `<tr class="empty-row"><td colspan="9">No checks to write.</td></tr>`;
+        : `<tr class="empty-row"><td colspan="9"><div class="empty-title">All caught up</div><div class="empty-line">No checks to write.</div></td></tr>`;
       doneT.innerHTML = done.length ? done.map(x => checkRow(x, true)).join('')
         : `<tr class="empty-row"><td colspan="10">No delivered checks yet.</td></tr>`;
       updateChecksBadge();
@@ -8400,7 +8444,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
         return db_ - da;
       });
       if (!rows.length) {
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="10">No deals with a landlord commission on file.</td></tr>`;
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="10"><div class="empty-title">All caught up</div><div class="empty-line">No landlord invoices are outstanding.</div></td></tr>`;
         return;
       }
       let html = '';
@@ -9012,7 +9056,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
         .sort((a, b) => (b.reminder.clearedDate || '').localeCompare(a.reminder.clearedDate || ''));
 
       openT.innerHTML = open.length ? open.map(x => reminderRow(x, false)).join('')
-        : `<tr class="empty-row"><td colspan="5">No open reminders.</td></tr>`;
+        : `<tr class="empty-row"><td colspan="5"><div class="empty-title">All caught up</div><div class="empty-line">No open reminders.</div></td></tr>`;
       doneT.innerHTML = done.length ? done.map(x => reminderRow(x, true)).join('')
         : `<tr class="empty-row"><td colspan="6">No cleared reminders yet.</td></tr>`;
       updateRemindersBadge();
