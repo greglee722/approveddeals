@@ -1183,6 +1183,34 @@
     .inv-undo.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
     .inv-undo button { background: none; border: 0; color: #fff; font: 700 13px var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
 
+    /* REMINDERS (v11.6): one Open list, Cleared folded, select several to clear or delete */
+    .rem-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+    .rem-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; min-height: 28px; }
+    .rem-head.click { cursor: pointer; user-select: none; }
+    .rem-head .rem-title { font-size: 14.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+    .rem-head .rem-n { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .rem-caret { color: var(--muted); width: 12px; display: inline-block; }
+    .rem-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 28px; background: var(--navy); color: #fff; white-space: nowrap; }
+    .rem-bar.del { background: var(--danger-soft); color: var(--danger-text); border-bottom: 1px solid var(--danger-line); }
+    .rem-bar b { font-size: 13px; }
+    .rem-bar .rem-go { height: 28px; padding: 0 12px; border-radius: 6px; border: 0; background: #fff; color: var(--navy); font: 700 12.5px var(--font-body); cursor: pointer; }
+    .rem-bar.del .rem-go { background: var(--danger); color: #fff; }
+    .rem-bar .rem-link { background: none; border: 0; padding: 0; color: inherit; font: 500 12.5px var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: .9; }
+    .rem-bar .rem-hint { margin-left: auto; font-size: 12px; opacity: .8; }
+    .rem-table { table-layout: fixed; }
+    .rem-table th, .rem-table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+    .rem-table tbody tr { cursor: default; }
+    .rem-table tbody tr.sel td { background: #eef3f7; }
+    .rem-table input[type=checkbox] { width: 16px; height: 16px; margin: 2px 0 0; cursor: pointer; accent-color: var(--navy); }
+    .rem-deal { color: var(--navy); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #c3ccd4; }
+    .rem-txt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; font-size: 13px; cursor: pointer; }
+    .rem-txt.full { display: block; white-space: pre-wrap; }
+    .rem-done .rem-txt, .rem-done .rem-deal { color: var(--muted); }
+    .rem-act { text-align: right; }
+    .rem-act .btn { margin-left: 4px; }
+    .rem-trash { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; vertical-align: top; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; margin-left: 2px; }
+    .rem-trash:hover { color: var(--danger); border-color: var(--danger-line); background: var(--danger-soft); }
+
     /* TOAST */
     #toast {
       position: fixed;
@@ -2409,7 +2437,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.5</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.6</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -2995,49 +3023,39 @@
             <div class="page-subtitle">Notes to keep a deal top of mind. Nothing here alerts you &mdash; it just stays visible.</div>
           </div><button class="btn btn-primary" onclick="openReminderModal()">+ Add Reminder</button>
         </div>
-        <div class="card" style="margin-bottom:18px;">
-          <div style="padding:16px 14px 12px;">
-            <div style="font-family:var(--font-head);font-size:15px;margin-bottom:2px;">Open</div>
-            <div style="font-size:12.5px;color:var(--muted);">Most recently added first. Tick Clear once you're done with
-              it &mdash; it moves to the table below.</div>
-          </div>
-          <div style="overflow-x:auto;">
-            <table style="min-width:860px;">
-              <thead>
-                <tr>
-                  <th style="width:110px;">Date Added</th>
-                  <th style="width:260px;">Deal Address</th>
-                  <th>Reminder</th>
-                  <th style="width:70px;">Clear?</th>
-                  <th style="width:110px;"></th>
-                </tr>
-              </thead>
-              <tbody id="reminders-open-tbody"></tbody>
-            </table>
-          </div>
+        <div class="rem-card">
+          <div id="reminders-open-head"></div>
+          <table class="rem-table">
+            <colgroup><col style="width:44px;"><col style="width:100px;"><col style="width:230px;"><col><col style="width:112px;"></colgroup>
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="rem-open-all" aria-label="Select all open reminders" onchange="toggleRemAll('open',this.checked)"></th>
+                <th>Added</th>
+                <th>Deal</th>
+                <th>Reminder</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="reminders-open-tbody"></tbody>
+          </table>
         </div>
-        <div class="card">
-          <div style="padding:16px 14px 12px;">
-            <div style="font-family:var(--font-head);font-size:15px;margin-bottom:2px;">Cleared</div>
-            <div style="font-size:12.5px;color:var(--muted);">Most recently cleared first. Untick to move a reminder back
-              to the list above.</div>
-          </div>
-          <div style="overflow-x:auto;">
-            <table style="min-width:860px;">
-              <thead>
-                <tr>
-                  <th style="width:110px;">Cleared On</th>
-                  <th style="width:110px;">Date Added</th>
-                  <th style="width:260px;">Deal Address</th>
-                  <th>Reminder</th>
-                  <th style="width:70px;">Clear?</th>
-                  <th style="width:110px;"></th>
-                </tr>
-              </thead>
-              <tbody id="reminders-done-tbody"></tbody>
-            </table>
-          </div>
+        <div class="rem-card">
+          <div id="reminders-done-head"></div>
+          <table class="rem-table rem-done" id="reminders-done-table" style="display:none;">
+            <colgroup><col style="width:44px;"><col style="width:100px;"><col style="width:230px;"><col><col style="width:112px;"></colgroup>
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="rem-done-all" aria-label="Select all cleared reminders" onchange="toggleRemAll('done',this.checked)"></th>
+                <th>Cleared</th>
+                <th>Deal</th>
+                <th>Reminder</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="reminders-done-tbody"></tbody>
+          </table>
         </div>
+        <div id="rem-undo" class="inv-undo" role="status" aria-live="polite"></div>
       </div>
 
       <div class="page" id="page-agents">
@@ -9790,34 +9808,162 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       badge.style.display = n > 0 ? 'inline' : 'none';
     }
 
+    // v11.6: selection for Clear selected (Open) and Delete selected (Cleared). Keys are
+    // "dealId|reminderId", because a reminder id is only unique inside its deal.
+    const _remSel = { open: new Set(), done: new Set() };
+    let _remDoneOpen = false;
+    const remKey = x => x.deal.id + '|' + x.reminder.id;
+
+    function remLists() {
+      const all = allReminders();
+      return {
+        open: all.filter(x => x.reminder.cleared !== 'Yes')
+          .sort((a, b) => (b.reminder.dateAdded || '').localeCompare(a.reminder.dateAdded || '')),
+        done: all.filter(x => x.reminder.cleared === 'Yes')
+          .sort((a, b) => (b.reminder.clearedDate || '').localeCompare(a.reminder.clearedDate || ''))
+      };
+    }
+
     function renderRemindersPage() {
       const openT = document.getElementById('reminders-open-tbody');
       const doneT = document.getElementById('reminders-done-tbody');
       if (!openT || !doneT) return;
-      const all = allReminders();
+      const L = remLists();
+      // Drop selected keys that no longer exist (deleted, cleared or uncleared elsewhere).
+      ['open', 'done'].forEach(k => {
+        const live = new Set(L[k].map(remKey));
+        [..._remSel[k]].forEach(key => { if (!live.has(key)) _remSel[k].delete(key); });
+      });
 
-      const open = all.filter(x => x.reminder.cleared !== 'Yes')
-        .sort((a, b) => (b.reminder.dateAdded || '').localeCompare(a.reminder.dateAdded || ''));
-      const done = all.filter(x => x.reminder.cleared === 'Yes')
-        .sort((a, b) => (b.reminder.clearedDate || '').localeCompare(a.reminder.clearedDate || ''));
-
-      openT.innerHTML = open.length ? open.map(x => reminderRow(x, false)).join('')
+      openT.innerHTML = L.open.length ? L.open.map(x => reminderRow(x, false)).join('')
         : `<tr class="empty-row"><td colspan="5"><div class="empty-title">All caught up</div><div class="empty-line">No open reminders.</div></td></tr>`;
-      doneT.innerHTML = done.length ? done.map(x => reminderRow(x, true)).join('')
-        : `<tr class="empty-row"><td colspan="6">No cleared reminders yet.</td></tr>`;
+      doneT.innerHTML = L.done.length ? L.done.map(x => reminderRow(x, true)).join('')
+        : `<tr class="empty-row"><td colspan="5">No cleared reminders yet.</td></tr>`;
+      document.getElementById('reminders-done-table').style.display = _remDoneOpen ? '' : 'none';
+
+      const nO = L.open.length, sO = _remSel.open.size, nD = L.done.length, sD = _remSel.done.size;
+      const pl = n => n === 1 ? '' : 's';
+      document.getElementById('reminders-open-head').innerHTML = sO
+        ? `<div class="rem-bar"><b>${sO} selected</b>${sO < nO ? `<button class="rem-link" onclick="toggleRemAll('open',true)">Select all ${nO}</button>` : ''}<button class="rem-go" onclick="clearSelectedReminders()">&#10003; Clear selected</button><button class="rem-link" onclick="toggleRemAll('open',false)">Cancel</button><span class="rem-hint">Cleared reminders move to Cleared. You can bring them back.</span></div>`
+        : `<div class="rem-head"><span class="rem-title">Open</span><span class="rem-n">${nO} reminder${pl(nO)} · newest first${nO > 1 ? ' · tick boxes to clear several at once' : ''}</span></div>`;
+      document.getElementById('reminders-done-head').innerHTML = sD && _remDoneOpen
+        ? `<div class="rem-bar del"><b>${sD} selected</b>${sD < nD ? `<button class="rem-link" onclick="toggleRemAll('done',true)">Select all ${nD}</button>` : ''}<button class="rem-go" onclick="deleteSelectedReminders()">Delete selected</button><button class="rem-link" onclick="toggleRemAll('done',false)">Cancel</button><span class="rem-hint">Deleting can't be undone.</span></div>`
+        : `<div class="rem-head click" onclick="toggleRemDone()"><span class="rem-caret">${_remDoneOpen ? '&#9662;' : '&#9656;'}</span><span class="rem-title">Cleared</span><span class="rem-n">${nD} reminder${pl(nD)} · ${_remDoneOpen ? 'most recently cleared first' : 'click to show'}</span></div>`;
+
+      [['open', nO, sO], ['done', nD, sD]].forEach(([k, n, sel]) => {
+        const box = document.getElementById(k === 'open' ? 'rem-open-all' : 'rem-done-all');
+        box.checked = n > 0 && sel === n;
+        box.indeterminate = sel > 0 && sel < n;
+        box.disabled = n === 0;
+      });
       updateRemindersBadge();
     }
 
     function reminderRow(x, isDone) {
-      const d = x.deal, r = x.reminder;
-      const clearedCell = isDone
-        ? `<td style="font-size:12.5px;">${r.clearedDate ? formatDate(r.clearedDate) : '—'}</td>` : '';
-      return `<tr>${clearedCell}
-      <td style="font-size:12.5px;">${r.dateAdded ? formatDate(r.dateAdded) : '—'}</td>
-      <td style="font-weight:500;"><span onclick="openDealDetail('${d.id}')" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;">${keysEsc(resolveDealAddress(d))}</span></td>
-      <td style="font-size:12.5px;white-space:pre-wrap;">${keysEsc(r.text || '—')}</td>
-      <td style="text-align:center;"><input type="checkbox" ${r.cleared === 'Yes' ? 'checked' : ''} onchange="toggleReminderCleared('${d.id}','${r.id}',this.checked)" style="width:16px;height:16px;cursor:pointer;"></td>
-      <td style="white-space:nowrap;"><button class="btn btn-ghost btn-xs" onclick="openReminderModal('${d.id}','${r.id}')">Edit</button><button class="btn btn-ghost btn-xs" style="color:var(--danger);" onclick="deleteReminder('${d.id}','${r.id}')">Delete</button></td></tr>`;
+      const d = x.deal, r = x.reminder, key = remKey(x);
+      const on = _remSel[isDone ? 'done' : 'open'].has(key);
+      const dateCell = isDone ? (r.clearedDate ? formatDate(r.clearedDate) : '—') : (r.dateAdded ? formatDate(r.dateAdded) : '—');
+      const actions = isDone
+        ? `<button class="btn btn-ghost btn-sm" onclick="toggleReminderCleared('${d.id}','${r.id}',false)">Unclear</button>`
+        : `<button class="btn btn-ghost btn-sm" onclick="openReminderModal('${d.id}','${r.id}')">Edit</button><button class="rem-trash" title="Delete" aria-label="Delete reminder" onclick="deleteReminder('${d.id}','${r.id}')"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button>`;
+      const addr = resolveDealAddress(d);
+      return `<tr class="${on ? 'sel' : ''}">
+      <td><input type="checkbox" ${on ? 'checked' : ''} aria-label="Select reminder" onchange="toggleRemSel('${isDone ? 'done' : 'open'}','${key}',this.checked)"></td>
+      <td>${dateCell}</td>
+      <td title="${keysEsc(addr)}"><span class="rem-deal" onclick="openDealDetail('${d.id}')">${keysEsc(addr)}</span></td>
+      <td><div class="rem-txt" title="Click to show all" onclick="this.classList.toggle('full')">${keysEsc(r.text || '—')}</div></td>
+      <td class="rem-act">${actions}</td></tr>`;
+    }
+
+    function toggleRemSel(list, key, on) {
+      if (on) _remSel[list].add(key); else _remSel[list].delete(key);
+      renderRemindersPage();
+    }
+    function toggleRemAll(list, on) {
+      _remSel[list].clear();
+      if (on) remLists()[list].forEach(x => _remSel[list].add(remKey(x)));
+      renderRemindersPage();
+    }
+    function toggleRemDone() {
+      _remDoneOpen = !_remDoneOpen;
+      if (!_remDoneOpen) _remSel.done.clear();
+      renderRemindersPage();
+    }
+
+    // Applies fn(reminder) to each selected reminder and saves each affected deal ONCE, even
+    // when one deal holds several of them. Returns the {dealId, reminderId} pairs it changed.
+    async function remApplyToSelected(list, fn) {
+      const byDeal = new Map();
+      [..._remSel[list]].forEach(key => {
+        const [dealId, remId] = key.split('|');
+        if (!byDeal.has(dealId)) byDeal.set(dealId, []);
+        byDeal.get(dealId).push(remId);
+      });
+      const done = [];
+      for (const [dealId, ids] of byDeal) {
+        const deal = (db.deals || []).find(d => d.id === dealId);
+        if (!deal) continue;
+        ids.forEach(id => { if (fn(deal, id)) done.push({ dealId, reminderId: id }); });
+        deal.lastUpdated = new Date().toISOString();
+        await saveRecord('deals', deal);
+      }
+      _remSel[list].clear();
+      return done;
+    }
+
+    async function clearSelectedReminders() {
+      const today = keysToday();
+      const done = await remApplyToSelected('open', (deal, id) => {
+        const r = (deal.reminders || []).find(x => x.id === id);
+        if (!r || r.cleared === 'Yes') return false;
+        r.cleared = 'Yes'; r.clearedDate = today;
+        return true;
+      });
+      renderRemindersPage();
+      applyFilters();
+      if (done.length) showRemindersUndo(done);
+    }
+
+    async function deleteSelectedReminders() {
+      const n = _remSel.done.size;
+      if (!n) return;
+      if (!confirm(`Delete ${n} cleared reminder${n === 1 ? '' : 's'}?\n\nThis can't be undone.`)) return;
+      await remApplyToSelected('done', (deal, id) => {
+        const before = (deal.reminders || []).length;
+        deal.reminders = (deal.reminders || []).filter(r => r.id !== id);
+        return deal.reminders.length < before;
+      });
+      renderRemindersPage();
+      applyFilters();
+    }
+
+    // Undo for Clear selected: puts the same reminders back in Open (6 s).
+    let _remUndoPairs = [];
+    function showRemindersUndo(pairs) {
+      const el = document.getElementById('rem-undo');
+      if (!el) return;
+      _remUndoPairs = pairs;
+      el.innerHTML = `<span>&#10003; ${pairs.length} reminder${pairs.length === 1 ? '' : 's'} cleared</span><button onclick="undoClearReminders()">Undo</button>`;
+      el.classList.add('show');
+      clearTimeout(window._remUndoTimer);
+      window._remUndoTimer = setTimeout(() => el.classList.remove('show'), 6000);
+    }
+    async function undoClearReminders() {
+      const el = document.getElementById('rem-undo');
+      if (el) el.classList.remove('show');
+      clearTimeout(window._remUndoTimer);
+      const pairs = _remUndoPairs; _remUndoPairs = [];
+      const byDeal = new Map();
+      pairs.forEach(p => { if (!byDeal.has(p.dealId)) byDeal.set(p.dealId, []); byDeal.get(p.dealId).push(p.reminderId); });
+      for (const [dealId, ids] of byDeal) {
+        const deal = (db.deals || []).find(d => d.id === dealId);
+        if (!deal) continue;
+        (deal.reminders || []).forEach(r => { if (ids.includes(r.id)) { r.cleared = ''; r.clearedDate = ''; } });
+        deal.lastUpdated = new Date().toISOString();
+        await saveRecord('deals', deal);
+      }
+      renderRemindersPage();
+      applyFilters();
     }
 
     function findReminder(dealId, reminderId) {
