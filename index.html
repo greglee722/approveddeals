@@ -1145,6 +1145,44 @@
       gap: 10px;
     }
 
+    /* LANDLORD INVOICES (v11.5): summary strip, one table with a header row per landlord */
+    .inv-sum { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 32px; }
+    .inv-sum-k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--text); margin-bottom: 4px; white-space: nowrap; }
+    .inv-sum-big { font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; color: var(--text); white-space: nowrap; }
+    .inv-sum-big span { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    .inv-sum-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+    .inv-bar { display: flex; gap: 3px; height: 10px; }
+    .inv-bar i { border-radius: 3px; }
+    .inv-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+    .inv-legend span { white-space: nowrap; }
+    .inv-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+    .inv-table { table-layout: fixed; }
+    .inv-table th, .inv-table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inv-table tbody tr { cursor: default; }
+    .inv-table tr.inv-grp td { background: var(--surface2); font-size: 13.5px; font-weight: 700; color: var(--text); padding-top: 8px; padding-bottom: 8px; }
+    .inv-table tr.inv-grp:hover td { background: var(--surface2); }
+    .inv-grp-total { margin-left: 10px; color: var(--danger-text); }
+    .inv-grp-n { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+    .inv-late { color: var(--danger-text); font-weight: 600; }
+    .inv-deal { color: var(--navy); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #c3ccd4; }
+    .inv-cl { color: var(--muted); }
+    .inv-owed { text-align: right; font-weight: 600; color: var(--text); }
+    .inv-pill { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle; }
+    .inv-pill.none { background: #eef0f2; color: #3b4a57; }
+    .inv-pill.sent { background: #fdf3e1; color: #8a5800; }
+    .inv-pill.late { background: var(--danger-soft); color: var(--danger-text); }
+    .inv-btn { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--border-strong); background: #fff; color: var(--navy); font: 600 12px var(--font-body); cursor: pointer; vertical-align: middle; white-space: nowrap; }
+    .inv-btn:hover { background: var(--row-hover); }
+    .inv-btn.mark { margin-left: 6px; }
+    .inv-btn.paid { border-color: #cfe3d7; background: #f2f9f5; color: #23834f; }
+    .inv-btn.paid:hover { background: #e4f4eb; }
+    .inv-note-td { position: relative; overflow: visible !important; }
+    .inv-note { display: block; width: 100%; height: 28px; min-height: 0; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; background: var(--surface2); color: var(--text); font: 12.5px/1.45 var(--font-body); padding: 5px 9px; resize: none; overflow: hidden; white-space: nowrap; }
+    .inv-note:focus { position: absolute; left: 10px; right: 10px; top: 6px; width: auto; height: 84px; z-index: 5; white-space: pre-wrap; overflow: auto; background: #fff; outline: none; border: 1.5px solid var(--navy); box-shadow: 0 0 0 3px rgba(23, 57, 80, .14), 0 8px 20px rgba(15, 23, 42, .12); }
+    .inv-undo { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); background: var(--navy); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 13px; display: flex; align-items: center; gap: 14px; box-shadow: 0 12px 28px rgba(15, 23, 42, .3); white-space: nowrap; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+    .inv-undo.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .inv-undo button { background: none; border: 0; color: #fff; font: 700 13px var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
+
     /* TOAST */
     #toast {
       position: fixed;
@@ -2371,7 +2409,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.4</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.5</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -2926,30 +2964,28 @@
         <div class="page-hdr">
           <div>
             <div class="page-title">Landlord Invoices</div>
-            <div class="page-subtitle">Commission invoices sent to landlords &mdash; what we're waiting on to get paid</div>
+            <div class="page-subtitle">Commission invoices to landlords that are not paid yet</div>
           </div>
         </div>
+        <div id="invoices-summary"></div>
         <div class="card">
-          <div style="overflow-x:auto;">
-            <table style="min-width:1260px;">
-              <thead>
-                <tr>
-                  <th style="width:90px;">Lease Start</th>
-                  <th style="width:140px;">Deal</th>
-                  <th style="width:120px;">Landlord</th>
-                  <th style="width:140px;">Address</th>
-                  <th style="width:100px;">Agent</th>
-                  <th style="width:95px;">Commission Owed</th>
-                  <th style="width:85px;">Invoice Sent</th>
-                  <th style="width:80px;">Since Sent</th>
-                  <th style="width:340px;">Notes</th>
-                  <th style="width:55px;">Paid?</th>
-                </tr>
-              </thead>
-              <tbody id="invoices-tbody"></tbody>
-            </table>
-          </div>
+          <table class="inv-table">
+            <colgroup><col><col style="width:96px;"><col style="width:130px;"><col style="width:86px;"><col style="width:206px;"><col><col style="width:84px;"></colgroup>
+            <thead>
+              <tr>
+                <th>Deal</th>
+                <th>Lease Start</th>
+                <th>Agent</th>
+                <th style="text-align:right;">Owed</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="invoices-tbody"></tbody>
+          </table>
         </div>
+        <div id="inv-undo" class="inv-undo" role="status" aria-live="polite"></div>
       </div>
 
       <div class="page" id="page-reminders">
@@ -9075,6 +9111,19 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       return (db.deals || []).filter(d => d.status !== 'archived' && d.landlordCommissionRequired === 'Yes' && !d.invoicePaidDate);
     }
 
+    // v11.5: one table, a header row per landlord (name, red total, count, late count), and a summary
+    // strip above it. "Late" uses the same rule as the Past Due Invoices tile: sent more than 15 days ago.
+    function invoiceIsLate(d) {
+      const n = daysSinceInvoiceSent(d);
+      return !!d.invoiceSentDate && n !== null && n > 15;
+    }
+    // Whole dollars when the amount is whole, cents when it is not (so $1,237.50 is never rounded).
+    function invUsd(n) {
+      const c = Math.round((parseFloat(n) || 0) * 100) / 100;
+      const f = c % 1 ? 2 : 0;
+      return '$' + c.toLocaleString('en-US', { minimumFractionDigits: f, maximumFractionDigits: f });
+    }
+
     function renderInvoicesPage() {
       const tbody = document.getElementById('invoices-tbody');
       if (!tbody) return;
@@ -9085,48 +9134,100 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
         const da = daysSinceInvoiceSent(a) ?? -1, db_ = daysSinceInvoiceSent(b) ?? -1;
         return db_ - da;
       });
+      renderInvoicesSummary(rows);
       if (!rows.length) {
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="10"><div class="empty-title">All caught up</div><div class="empty-line">No landlord invoices are outstanding.</div></td></tr>`;
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-title">All caught up</div><div class="empty-line">No landlord invoices are outstanding.</div></td></tr>`;
         return;
       }
-      let html = '';
-      let groupLandlord = null, groupTotal = 0;
-      const flushGroup = () => {
-        if (groupLandlord === null) return;
-        html += invoiceSubtotalRow(groupLandlord, groupTotal);
-      };
+      const groups = [];
       rows.forEach(d => {
         const landlord = d.landlordName || '—';
-        if (landlord !== groupLandlord) { flushGroup(); groupLandlord = landlord; groupTotal = 0; }
-        groupTotal += parseFloat(d.landlordCommissionOwed || 0);
-        html += invoiceRow(d);
+        if (!groups.length || groups[groups.length - 1].name !== landlord) groups.push({ name: landlord, deals: [] });
+        groups[groups.length - 1].deals.push(d);
       });
-      flushGroup();
-      tbody.innerHTML = html;
+      tbody.innerHTML = groups.map(g => invoiceGroupRow(g.name, g.deals) + g.deals.map(invoiceRow).join('')).join('');
     }
 
-    function invoiceSubtotalRow(landlordName, total) {
-      return `<tr style="background:var(--surface2);font-weight:600;">
-      <td colspan="5" style="text-align:right;padding-right:12px;">${keysEsc(landlordName)} — Total Commission Owed:</td>
-      <td>${formatCur(total)}</td>
-      <td colspan="4"></td></tr>`;
+    function renderInvoicesSummary(rows) {
+      const el = document.getElementById('invoices-summary');
+      if (!el) return;
+      if (!rows.length) { el.innerHTML = ''; return; }
+      const amt = d => parseFloat(d.landlordCommissionOwed || 0) || 0;
+      const b = { none: [0, 0], sent: [0, 0], late: [0, 0] };
+      rows.forEach(d => {
+        const k = !d.invoiceSentDate ? 'none' : (invoiceIsLate(d) ? 'late' : 'sent');
+        b[k][0]++; b[k][1] += amt(d);
+      });
+      const total = b.none[1] + b.sent[1] + b.late[1];
+      const landlords = new Set(rows.map(d => d.landlordName || '—')).size;
+      const seg = (k, col) => b[k][1] > 0 ? `<i style="flex:${b[k][1]};background:${col};"></i>` : '';
+      const leg = (k, col, label) => !b[k][0] ? '' : `<span><i style="background:${col};"></i>${label} ${b[k][0]} · ${invUsd(b[k][1])}</span>`;
+      el.innerHTML = `<div class="inv-sum">
+        <div style="flex:none;"><div class="inv-sum-k">Commission owed</div>
+          <div class="inv-sum-big">${invUsd(total)} <span>from ${landlords} landlord${landlords === 1 ? '' : 's'}</span></div>
+          <div class="inv-sum-sub">${rows.length} invoice${rows.length === 1 ? '' : 's'} not paid${b.late[0] ? ` · <span class="inv-late">${b.late[0]} sent over 15 days ago</span>` : ''}</div></div>
+        <div style="flex:1;min-width:0;"><div class="inv-bar">${seg('none', '#b8c0c8')}${seg('sent', '#e0a63a')}${seg('late', '#d0392f')}</div>
+          <div class="inv-legend">${leg('none', '#b8c0c8', 'Not sent')}${leg('sent', '#e0a63a', 'Sent, 15 days or less')}${leg('late', '#d0392f', 'Sent over 15 days')}</div></div>
+      </div>`;
+    }
+
+    function invoiceGroupRow(landlordName, deals) {
+      const total = deals.reduce((s, d) => s + (parseFloat(d.landlordCommissionOwed || 0) || 0), 0);
+      const late = deals.filter(invoiceIsLate).length;
+      return `<tr class="inv-grp"><td colspan="7">${keysEsc(landlordName)}<span class="inv-grp-total">${invUsd(total)}</span><span class="inv-grp-n">owed · ${deals.length} invoice${deals.length === 1 ? '' : 's'}${late ? ` · <span class="inv-late">${late} late</span>` : ''}</span></td></tr>`;
     }
 
     function invoiceRow(d) {
       // No Paid branch here — a paid deal never reaches this row, see invoiceVisibleDeals().
-      const daysSince = daysSinceInvoiceSent(d);
-      const sinceCell = daysSince !== null ? `${daysSince} day${daysSince === 1 ? '' : 's'}` : '—';
+      const name = d.name || resolveDealAddress(d) || 'Untitled Deal';
+      // The deal name is usually "<address> - <clients>": the address part is the link, the clients show in gray.
+      const cut = name.indexOf(' - ');
+      const dealTxt = cut > 0 ? name.slice(0, cut) : name;
+      const rest = cut > 0 ? name.slice(cut + 3).trim() : '';
+      let status;
+      if (!d.invoiceSentDate) {
+        status = `<span class="inv-pill none">Not sent</span><button class="inv-btn mark" onclick="markInvoiceSent('${d.id}')" title="Set the invoice sent date to today">Mark sent</button>`;
+      } else {
+        const n = daysSinceInvoiceSent(d);
+        status = `<span class="inv-pill ${invoiceIsLate(d) ? 'late' : 'sent'}">Sent ${formatDate(d.invoiceSentDate).slice(0, 5)} · ${n} day${n === 1 ? '' : 's'}</span>`;
+      }
       return `<tr>
-      <td style="font-size:12.5px;">${d.leaseStart ? formatDate(d.leaseStart) : '—'}</td>
-      <td style="font-weight:500;"><span onclick="openDealDetail('${d.id}')" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;">${keysEsc(d.name || 'Untitled Deal')}</span></td>
-      <td style="font-size:12.5px;">${keysEsc(d.landlordName || '—')}</td>
-      <td style="font-size:12.5px;">${keysEsc(resolveDealAddress(d))}</td>
-      <td style="font-size:12.5px;">${keysEsc(d.agentName || '—')}</td>
-      <td style="font-weight:600;">${formatCur(d.landlordCommissionOwed)}</td>
-      <td style="font-size:12.5px;">${d.invoiceSentDate ? formatDate(d.invoiceSentDate) : '—'}</td>
-      <td style="font-size:12.5px;">${sinceCell}</td>
-      <td><textarea onchange="saveInvoiceField('${d.id}','invoiceNotes',this.value)" placeholder="Notes…" style="width:100%;height:52px;font-size:12.5px;padding:6px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--font-body);resize:vertical;box-sizing:border-box;">${keysEsc(d.invoiceNotes || '')}</textarea></td>
-      <td style="text-align:center;"><input type="checkbox" ${d.invoicePaidDate ? 'checked' : ''} onchange="toggleLandlordInvoicePaid('${d.id}',this.checked)" style="width:16px;height:16px;cursor:pointer;"></td></tr>`;
+      <td title="${keysEsc(name)}"><span class="inv-deal" onclick="openDealDetail('${d.id}')">${keysEsc(dealTxt)}</span>${rest ? ` <span class="inv-cl">· ${keysEsc(rest)}</span>` : ''}</td>
+      <td>${d.leaseStart ? formatDate(d.leaseStart) : '—'}</td>
+      <td>${keysEsc(d.agentName || '—')}</td>
+      <td class="inv-owed">${invUsd(parseFloat(d.landlordCommissionOwed || 0) || 0)}</td>
+      <td>${status}</td>
+      <td class="inv-note-td"><textarea class="inv-note" rows="1" onchange="saveInvoiceField('${d.id}','invoiceNotes',this.value)" placeholder="Add a note" aria-label="Notes">${keysEsc(d.invoiceNotes || '')}</textarea></td>
+      <td style="text-align:right;"><button class="inv-btn paid" onclick="toggleLandlordInvoicePaid('${d.id}',true)" title="Mark this commission paid">&#10003; Paid</button></td></tr>`;
+    }
+
+    // v11.5: sets the sent date to today. To pick another date, use the deal form.
+    async function markInvoiceSent(dealId) {
+      const deal = (db.deals || []).find(x => x.id === dealId);
+      if (!deal || deal.invoiceSentDate) return;
+      deal.invoiceSentDate = keysToday();
+      deal.lastUpdated = new Date().toISOString();
+      await saveRecord('deals', deal);
+      renderInvoicesPage();
+      renderStats();
+    }
+
+    // v11.5: after Paid, a bar offers Undo for 6 seconds. Undo clears invoicePaidDate, the same as
+    // unticking the old checkbox, so the row comes back.
+    function showInvoiceUndo(dealId) {
+      const el = document.getElementById('inv-undo');
+      const deal = (db.deals || []).find(x => x.id === dealId);
+      if (!el || !deal) return;
+      el.innerHTML = `<span>&#10003; ${keysEsc(resolveDealAddress(deal) || deal.name || 'Invoice')} marked paid ${formatDate(deal.invoicePaidDate)}</span><button onclick="undoInvoicePaid('${dealId}')">Undo</button>`;
+      el.classList.add('show');
+      clearTimeout(window._invUndoTimer);
+      window._invUndoTimer = setTimeout(() => el.classList.remove('show'), 6000);
+    }
+    function undoInvoicePaid(dealId) {
+      const el = document.getElementById('inv-undo');
+      if (el) el.classList.remove('show');
+      clearTimeout(window._invUndoTimer);
+      toggleLandlordInvoicePaid(dealId, false);
     }
 
     // Mirrors saveKeyField() on Key Instructions — writes straight to Supabase without
@@ -9153,6 +9254,7 @@ Example (multiple back-to-back blocks): "Tenant: John Doe / Cosigner: Jane Doe /
       await saveRecord('deals', deal);
       renderInvoicesPage();
       renderStats();
+      if (on) showInvoiceUndo(dealId);
     }
 
     function updateChecksBadge() {
