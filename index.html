@@ -1278,25 +1278,44 @@
     .deal-tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0 0 8px; font: inherit; font-weight: 500; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .deal-tab.active { font-weight: 700; color: var(--navy); border-bottom-color: var(--navy); }
     .deal-count { background: var(--accent-soft); color: var(--navy); border-radius: 999px; font-size: 10px; font-weight: 700; padding: 0 6px; }
-    .deal-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .deal-card { border-radius: 8px; padding: 12px 14px; border: 1px solid var(--border); background: #fff; }
-    .deal-card.owed { box-shadow: inset 3px 0 0 var(--danger); }
-    .deal-amt { margin-left: auto; font-size: 13px; font-weight: 600; white-space: nowrap; }
-    .deal-amt.owed { color: var(--danger-text); }
-    .deal-amt.ok { color: var(--success); }
-    .deal-amt.gray { color: var(--muted); font-weight: 500; }
     .deal-prog { height: 6px; border-radius: 3px; background: #eef0f2; overflow: hidden; margin: 2px 0 6px; }
     .deal-prog i { display: block; height: 100%; border-radius: 3px; background: var(--danger); }
     .deal-prog.ok i { background: var(--success); }
-    .deal-prog-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    /* v11.2: Money and Paperwork as a summary strip, cards for open items, pills for finished items */
+    .deal-sum { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 28px; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+    .deal-sum-l { flex: none; }
+    .deal-sum-l .deal-sec { margin-bottom: 4px; }
+    .deal-sum-big { font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; white-space: nowrap; }
+    .deal-sum-big small, .deal-focus-amt small { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+    .deal-sum-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .deal-sum-r { flex: 1 1 240px; min-width: 0; }
+    .deal-sum-bar { display: flex; gap: 3px; height: 10px; }
+    .deal-sum-bar i { border-radius: 3px; min-width: 6px; }
+    .deal-sum-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+    .deal-sum-key i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+    .deal-focus-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .deal-focus { border: 1px solid var(--danger-line); border-radius: 8px; padding: 14px 16px; background: #fff; min-width: 0; }
+    .deal-focus.pend { border-color: var(--needs-line); background: #fffdf8; }
+    .deal-focus-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #111; }
+    .deal-focus-h span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .deal-focus-h .card-edit-btn { margin-left: auto; padding-left: 0; }
+    .deal-focus-amt { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 8px; white-space: nowrap; color: var(--danger-text); }
+    .deal-focus.pend .deal-focus-amt { color: var(--needs-text); }
+    .deal-focus .deal-prog { margin: 0 0 8px; }
+    .deal-focus-sub { font-size: 12px; color: var(--muted); }
+    .deal-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 22px; }
+    .deal-pills-l { font-size: 12px; color: var(--muted); margin-right: 4px; }
+    .deal-pill { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--success-soft); color: #1d6b41; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: default; }
+    .deal-pill.gray { background: var(--surface2); color: var(--muted); }
+    .deal-pill em { font-style: normal; font-weight: 500; color: #4a7a5e; }
+    .deal-pill em.warn { color: var(--needs-text); }
+    .t-owed { color: var(--danger-text); }
+    .t-ok { color: var(--success); }
+    .t-pend { color: var(--needs-text); }
     .deal-client { margin-bottom: 10px; }
     .deal-client-cos { margin: 6px 0 0 10px; padding-left: 10px; border-left: 2px solid var(--border); }
     .deal-more-h { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); padding: 6px 10px 2px; }
 
-    .deal-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .deal-card-head b { font-size: 13.5px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .deal-card-head .card-edit-btn { padding-left: 0; }
-    .deal-fields { display: grid; gap: 8px 10px; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
     .deal-files .attachment-label { font-size: 13px; font-weight: 600; color: #111; }
     .deal-notes { margin-top: 8px; font-size: 12px; color: var(--needs-sub); }
     .deal-addfile { height: 26px; padding: 0 9px; background: #fff; border: 1px solid var(--btn-line); border-radius: 5px; font-size: 12px; font-weight: 500; font-family: var(--font-body); color: var(--text); cursor: pointer; text-transform: none; letter-spacing: 0; }
@@ -2328,7 +2347,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.1</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.2</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -5009,68 +5028,94 @@
         }) : '';
       const logsCount = _sortedLog.length + _checks.length;
 
-      // ── Cards: each is {owed, html}; owed cards sort first (stable) ──
-      const _delVal = (v, owed) => v === 'Yes' ? '<span style="color:#17703f;">Yes</span>'
-        : v === 'No' ? `<span style="color:${owed ? 'var(--muted)' : 'var(--needs-text)'};">No</span>` : '—';
-      const _fld = (label, val) => `<div><div class="deal-fl">${label}</div><div class="deal-fv">${val}</div></div>`;
-      const _amt = (txt, cls) => `<span class="deal-amt ${cls}">${txt}</span>`;
-      const _paidAmt = txt => _amt('✓ ' + txt, 'ok');
-      // Bar = received / needed. `sub` is the "x of y received" line under it.
-      const _usd = v => '$' + (v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const _prog = (n, r, sub) => n > 0 ? `<div class="deal-prog${r >= n ? ' ok' : ''}"><i style="width:${Math.max(0, Math.min(100, Math.round(r / n * 100)))}%;"></i></div><div class="deal-prog-sub">${sub}</div>` : '';
-      const _card = (title, owed, tag, fields, extra, prog) => ({
-        owed,
-        html: `<div class="deal-card${owed ? ' owed' : ''}"><div class="deal-card-head"><b>${title}</b>${tag}${pencil}</div>
-        ${prog || ''}<div class="deal-fields">${fields.join('')}</div>${extra || ''}</div>`
-      });
+      // ── Money & Paperwork (v11.2): a summary strip, a card for each open item, a pill for each finished item ──
+      const _usd0 = v => '$' + Math.round(v || 0).toLocaleString('en-US');
+      const _md = s => s ? formatDate(s).slice(0, 5) : '';
+      const _bar = (n, r, ok) => `<div class="deal-prog${ok ? ' ok' : ''}"><i style="width:${n > 0 ? Math.max(0, Math.min(100, Math.round(r / n * 100))) : 0}%;"></i></div>`;
+      const _delTxt = v => v === 'Yes' ? 'delivered' : v === 'No' ? '<b class="t-pend">not delivered</b>' : '';
+      const _focus = (cls, title, big, unit, body, notes) => `<div class="deal-focus${cls ? ' ' + cls : ''}"><div class="deal-focus-h"><span>${title}</span>${pencil}</div><div class="deal-focus-amt">${big}${unit ? ' <small>' + unit + '</small>' : ''}</div>${body}${notes || ''}</div>`;
+      const _pill = (title, val, extra, warn, tip, gray) => `<span class="deal-pill${gray ? ' gray' : ''}"${tip ? ` title="${keysEsc(tip)}"` : ''}>${gray ? '' : CHECK_SVG}${title}${val ? ' · ' + val : ''}${extra ? ` <em${warn ? ' class="warn"' : ''}>· ${extra}</em>` : ''}</span>`;
+      const _tip = (due, notes) => [due ? 'Due ' + formatDate(due) : '', notes || ''].filter(Boolean).join(' · ');
+      const _strip = (label, cls, big, unit, sub, segs, key) => `<div class="deal-sum"><div class="deal-sum-l"><div class="deal-sec">${label}</div><div class="deal-sum-big ${cls}">${big} <small>${unit}</small></div><div class="deal-sum-sub">${sub}</div></div><div class="deal-sum-r"><div class="deal-sum-bar">${segs.filter(s => s[0] > 0).map(s => `<i style="flex:${s[0]};background:${s[1]};"></i>`).join('')}</div><div class="deal-sum-key">${key.map(k => `<span><i style="background:${k[1]};"></i>${k[0]}</span>`).join('')}</div></div></div>`;
+      const _pillRow = (label, pills, open) => pills.length ? `<div class="deal-pills"><span class="deal-pills-l">${label}</span>${pills.join('')}</div>` : open ? `<div class="deal-pills"><span class="deal-pills-l">${label}</span><span class="deal-pills-l">Nothing yet</span></div>` : '';
       const _notes = n => n ? `<div class="deal-notes">${n}</div>` : '';
-      const _moneyCard = (title, needed, received, due, delivered, showDel, notes) => {
-        const n = parseFloat(needed || 0), r = parseFloat(received || 0);
-        const owed = n > 0 && r < n;
-        const f = [_fld('Due', owed ? `<span style="color:var(--danger-text);">${formatDate(due)}</span>` : formatDate(due))];
-        if (showDel) f.push(_fld('Delivered?', _delVal(delivered, owed)));
-        return _card(title, owed, owed ? _amt(_usd(n - r) + ' left', 'owed') : _paidAmt('Paid'), f, _notes(notes),
-          _prog(n, r, `${_usd(r)} of ${_usd(n)} received`));
+
+      // Money: tenant items. The landlord commission is not tenant money, so it stays out of the strip totals.
+      const _mItems = [];
+      const _mAdd = (title, needed, received, due, delivered, notes) => {
+        const n = parseFloat(needed || 0), r = Math.min(parseFloat(received || 0), n);
+        if (n > 0) _mItems.push({ title, n, r, due, delivered, notes });
       };
-      const moneyCards = [];
-      if (parseFloat(d.appfeeNeeded || 0) > 0) moneyCards.push(_moneyCard('App Fee', d.appfeeNeeded, d.appfeeReceived, d.appfeeDue, null, false, d.appfeeNotes));
-      if (parseFloat(d.fmrNeeded || 0) > 0) moneyCards.push(_moneyCard("First Month's Rent", d.fmrNeeded, d.fmrReceived, d.fmrDue, d.fmrDelivered, true, d.fmrNotes));
-      if (parseFloat(d.brokerNeeded || 0) > 0) moneyCards.push(_moneyCard('Broker Fee', d.brokerNeeded, d.brokerReceived, d.brokerDue, null, false, d.brokerNotes));
+      _mAdd('App Fee', d.appfeeNeeded, d.appfeeReceived, d.appfeeDue, null, d.appfeeNotes);
+      _mAdd("First Month's Rent", d.fmrNeeded, d.fmrReceived, d.fmrDue, d.fmrDelivered, d.fmrNotes);
+      _mAdd('Broker Fee', d.brokerNeeded, d.brokerReceived, d.brokerDue, null, d.brokerNotes);
+      _mAdd("Last Month's Rent", d.lmrNeeded, d.lmrReceived, d.lmrDue, d.lmrDelivered, d.lmrNotes);
+      _mAdd('Security Deposit', d.secdepNeeded, d.secdepReceived, d.secdepDue, d.secdepDelivered, d.secdepNotes);
+      _mAdd('Key Fee', d.keyfeeNeeded, d.keyfeeReceived, d.keyfeeDue, d.keyfeeDelivered, d.keyfeeNotes);
+      const _mOpen = _mItems.filter(x => x.r < x.n), _mDone = _mItems.filter(x => x.r >= x.n);
+      const _mN = _mItems.reduce((s, x) => s + x.n, 0), _mR = _mItems.reduce((s, x) => s + x.r, 0);
+      const _mPart = _mOpen.filter(x => x.r > 0).reduce((s, x) => s + x.n - x.r, 0);
+      const _mNone = _mOpen.filter(x => x.r <= 0).reduce((s, x) => s + x.n, 0);
+      const _mCards = _mOpen.map(x => {
+        const del = _delTxt(x.delivered);
+        return _focus('', x.title, _usd0(x.n - x.r), 'left', _bar(x.n, x.r),
+          `<div class="deal-focus-sub">${_usd0(x.r)} of ${_usd0(x.n)} received${x.due ? ` · <b class="t-owed">due ${_md(x.due)}</b>` : ''}${del ? ' · ' + del : ''}</div>`, _notes(x.notes));
+      });
+      const _mPills = _mDone.map(x => _pill(x.title, _usd0(x.n), x.delivered === 'Yes' ? 'delivered' : x.delivered === 'No' ? 'not delivered' : '', x.delivered === 'No', _tip(x.due, x.notes)));
       if (d.landlordCommissionRequired === 'Yes') {
-        const daysSince = daysSinceInvoiceSent(d);
-        const pending = isInvoicePending(d);
-        let stLabel, stVal;
-        if (d.invoicePaidDate) { stLabel = 'Paid'; stVal = formatDate(d.invoicePaidDate); }
-        else if (daysSince !== null) { stLabel = 'Since Sent'; stVal = `${daysSince} day${daysSince === 1 ? '' : 's'}`; }
-        else { stLabel = 'Invoice'; stVal = 'Not sent yet'; }
-        const tag = d.invoicePaidDate ? _paidAmt('Paid') : pending ? _amt('Pending', 'owed') : !d.invoiceSentDate ? _amt('Not sent', 'gray') : _amt('Sent', 'gray');
-        const lcN = parseFloat(d.landlordCommissionOwed || 0), lcR = parseFloat(d.landlordCommissionReceived || 0);
-        moneyCards.push(_card('Landlord Commission', pending, tag, [
-          _fld('Invoice sent', formatDate(d.invoiceSentDate)), _fld(stLabel, stVal)], _notes(d.invoiceNotes),
-          _prog(lcN, lcR, `${_usd(lcR)} of ${_usd(lcN)} received`)));
+        const lcN = parseFloat(d.landlordCommissionOwed || 0);
+        if (d.invoicePaidDate) _mPills.push(_pill('Landlord Commission', lcN > 0 ? _usd0(lcN) : '', 'paid ' + _md(d.invoicePaidDate), false, d.invoiceNotes));
+        else {
+          const days = daysSinceInvoiceSent(d);
+          const state = isInvoicePending(d) ? 'pending' : d.invoiceSentDate ? 'sent' : 'not sent';
+          const sub = d.invoiceSentDate ? `Invoice sent ${_md(d.invoiceSentDate)}${days !== null ? ` · <b class="t-pend">${days} day${days === 1 ? '' : 's'} waiting</b>` : ''}` : 'Invoice not sent yet';
+          _mCards.push(_focus('pend', 'Landlord Commission', lcN > 0 ? _usd0(lcN) : state.charAt(0).toUpperCase() + state.slice(1), lcN > 0 ? state : '',
+            `<div class="deal-focus-sub">${sub}</div>`, _notes(d.invoiceNotes)));
+        }
       }
-      if (parseFloat(d.lmrNeeded || 0) > 0) moneyCards.push(_moneyCard("Last Month's Rent", d.lmrNeeded, d.lmrReceived, d.lmrDue, d.lmrDelivered, true, d.lmrNotes));
-      if (parseFloat(d.secdepNeeded || 0) > 0) moneyCards.push(_moneyCard('Security Deposit', d.secdepNeeded, d.secdepReceived, d.secdepDue, d.secdepDelivered, true, d.secdepNotes));
-      if (parseFloat(d.keyfeeNeeded || 0) > 0) moneyCards.push(_moneyCard('Key Fee', d.keyfeeNeeded, d.keyfeeReceived, d.keyfeeDue, d.keyfeeDelivered, true, d.keyfeeNotes));
-      const paperCards = [];
-      if (parseInt(d.ncfNeeded || 0) > 0) {
-        const owed = parseInt(d.ncfNeeded || 0) > parseInt(d.ncfReceived || 0);
-        paperCards.push(_card('Cosigner Forms', owed,
-          owed ? _amt((parseInt(d.ncfNeeded || 0) - parseInt(d.ncfReceived || 0)) + ' needed', 'owed') : _paidAmt('Received'), [
-          _fld('Due', owed ? `<span style="color:var(--danger-text);">${formatDate(d.ncfDue)}</span>` : formatDate(d.ncfDue)),
-          _fld('Delivered?', _delVal(d.ncfDelivered, owed))],
-          _notes(d.ncfNotes) + (d.ncfPartialNotes ? `<div class="deal-notes">Partial: ${d.ncfPartialNotes}</div>` : ''),
-          _prog(parseInt(d.ncfNeeded || 0), parseInt(d.ncfReceived || 0), `${parseInt(d.ncfReceived || 0)} of ${parseInt(d.ncfNeeded || 0)} received`)));
+      const _mLeft = _mN - _mR;
+      const moneyHTML = (_mItems.length || _mCards.length || _mPills.length) ? (_mItems.length ? _strip('Money',
+          _mLeft > 0 ? 't-owed' : 't-ok', _mLeft > 0 ? _usd0(_mLeft) : 'All paid', _mLeft > 0 ? 'still owed' : '',
+          `${_usd0(_mR)} of ${_usd0(_mN)} from tenants · ${_mDone.length} of ${_mItems.length} item${_mItems.length === 1 ? '' : 's'} paid`,
+          [[_mR, 'var(--success)'], [_mPart, '#e8a49d'], [_mNone, 'var(--danger)']],
+          [['Received ' + _usd0(_mR), 'var(--success)']].concat(_mPart > 0 ? [['Part paid ' + _usd0(_mPart), '#e8a49d']] : [], _mNone > 0 ? [['Not started ' + _usd0(_mNone), 'var(--danger)']] : []))
+        : '<div class="deal-sec-line"><div class="deal-sec">Money</div></div>')
+        + (_mCards.length ? `<div class="deal-focus-grid">${_mCards.join('')}</div>` : '') + _pillRow('Paid', _mPills, _mCards.length) : '';
+
+      // Paperwork: cosigner forms and the signed lease.
+      const _pCards = [], _pPills = [];
+      let _pTracked = 0, _pGot = 0;
+      const ncfN = parseInt(d.ncfNeeded || 0), ncfR = Math.min(parseInt(d.ncfReceived || 0), ncfN);
+      if (ncfN > 0) {
+        _pTracked++;
+        const ncfNotes = _notes(d.ncfNotes) + (d.ncfPartialNotes ? `<div class="deal-notes">Partial: ${d.ncfPartialNotes}</div>` : '');
+        if (ncfR < ncfN) {
+          const del = _delTxt(d.ncfDelivered);
+          _pCards.push(_focus('', 'Cosigner Forms', `${ncfN - ncfR} form${ncfN - ncfR === 1 ? '' : 's'}`, 'needed', _bar(ncfN, ncfR),
+            `<div class="deal-focus-sub">${ncfR} of ${ncfN} received${d.ncfDue ? ` · <b class="t-owed">due ${_md(d.ncfDue)}</b>` : ''}${del ? ' · ' + del : ''}</div>`, ncfNotes));
+        } else {
+          _pGot++;
+          _pPills.push(_pill('Cosigner Forms', `${ncfN} of ${ncfN}`, d.ncfDelivered === 'Yes' ? 'delivered' : d.ncfDelivered === 'No' ? 'not delivered' : '', d.ncfDelivered === 'No', _tip(d.ncfDue, d.ncfNotes)));
+        }
       }
       if (d.leaseReceived || d.leaseDelivered || d.leaseNotes) {
-        const owed = d.leaseReceived === 'No';
-        paperCards.push(_card('Signed Lease', owed,
-          owed ? _amt('Not received', 'owed') : d.leaseReceived === 'Yes' ? _paidAmt('Received') : '', [
-          _fld('Received?', _delVal(d.leaseReceived, owed)), _fld('Delivered?', _delVal(d.leaseDelivered, owed))], _notes(d.leaseNotes)));
+        if (d.leaseReceived === 'No') {
+          _pTracked++;
+          const del = _delTxt(d.leaseDelivered);
+          _pCards.push(_focus('', 'Signed Lease', 'Needed', '', `<div class="deal-focus-sub">Not received yet${del ? ' · ' + del : ''}</div>`, _notes(d.leaseNotes)));
+        } else if (d.leaseReceived === 'Yes') {
+          _pTracked++; _pGot++;
+          _pPills.push(_pill('Signed Lease', 'received', d.leaseDelivered === 'Yes' ? 'delivered' : d.leaseDelivered === 'No' ? 'not delivered' : '', d.leaseDelivered === 'No', d.leaseNotes));
+        } else _pPills.push(_pill('Signed Lease', 'no status', '', false, d.leaseNotes, true));
       }
-      const _sortOwed = arr => arr.map((x, i) => ({ x, i })).sort((a, b) => (b.x.owed - a.x.owed) || (a.i - b.i)).map(o => o.x.html).join('');
-      const moneyOwed = moneyCards.filter(x => x.owed).length;
-      const paperOwed = paperCards.filter(x => x.owed).length;
+      const _pLeft = _pTracked - _pGot;
+      const paperHTML = (_pCards.length || _pPills.length) ? (_pTracked ? _strip('Paperwork',
+          _pLeft > 0 ? 't-owed' : 't-ok', _pLeft > 0 ? String(_pLeft) : 'All received', _pLeft > 0 ? 'still needed' : '',
+          `${_pGot} of ${_pTracked} item${_pTracked === 1 ? '' : 's'} received`,
+          [[_pGot, 'var(--success)'], [_pLeft, 'var(--danger)']],
+          [['Received ' + _pGot, 'var(--success)']].concat(_pLeft > 0 ? [['Needed ' + _pLeft, 'var(--danger)']] : []))
+        : '<div class="deal-sec-line"><div class="deal-sec">Paperwork</div></div>')
+        + (_pCards.length ? `<div class="deal-focus-grid">${_pCards.join('')}</div>` : '') + _pillRow('Received', _pPills, _pCards.length) : '';
       const _tabsBtn = (k, label, extra) => `<button class="deal-tab${k === 'deal' ? ' active' : ''}" data-tab="${k}" onclick="setDealTab('${k}')">${label}${extra || ''}</button>`;
 
       const _adm = isAdmin();
@@ -5182,8 +5227,8 @@
         <div class="deal-panel" data-panel="deal">
           ${d.additionalInfo ? `<div class="deal-note" id="deal-note-box"><div class="deal-sec deal-sec-row"><span>Additional information</span>${isAdmin() ? `<button class="card-edit-btn" onclick="editDealNote('${d.id}')" title="Edit additional information">${PENCIL_SVG}</button>` : ''}</div><div class="deal-note-text">${d.additionalInfo}</div></div>`
             : isAdmin() ? `<div id="deal-note-box"><button class="deal-note-add" onclick="editDealNote('${d.id}')">+ Add additional information</button></div>` : ''}
-          ${moneyCards.length ? `<div class="deal-sec-line"><div class="deal-sec">Money</div><span>${moneyOwed} owed · ${moneyCards.length - moneyOwed} paid</span></div><div class="deal-cards">${_sortOwed(moneyCards)}</div>` : ''}
-          ${paperCards.length ? `<div class="deal-sec-line"><div class="deal-sec">Paperwork</div><span>${paperOwed} needed · ${paperCards.length - paperOwed} received</span></div><div class="deal-cards">${_sortOwed(paperCards)}</div>` : ''}
+          ${moneyHTML}
+          ${paperHTML}
         </div>
         <div class="deal-panel" data-panel="logs" style="display:none;">
           ${paymentsLogHTML}
@@ -5197,6 +5242,7 @@
     }
 
     // v11.1: write or change Additional information on the deal page, without the Edit Deal form.
+    const CHECK_SVG = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
     const PENCIL_SVG = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
     function editDealNote(dealId) {
       const d = db.deals.find(x => x.id === dealId), box = document.getElementById('deal-note-box');
