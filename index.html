@@ -1281,6 +1281,30 @@
     .deal-prog { height: 6px; border-radius: 3px; background: #eef0f2; overflow: hidden; margin: 2px 0 6px; }
     .deal-prog i { display: block; height: 100%; border-radius: 3px; background: var(--danger); }
     .deal-prog.ok i { background: var(--success); }
+    /* v11.3: Log Payment rows — Type, Client menu, Amount, Method, Notes */
+    .pay-row { display: grid; grid-template-columns: 1.3fr 1.3fr 1fr 1fr 1.1fr 96px 36px; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .pay-client-btn { height: 32px; width: 100%; min-width: 0; text-align: left; padding: 0 28px 0 10px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 12px; border: 1.5px solid var(--border); border-radius: 7px; font: 13px var(--font-body); color: var(--text); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pay-client-btn.empty { color: var(--muted); }
+    .pay-client-btn:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); outline: none; }
+    .pay-menu { display: none; position: fixed; z-index: 3000; background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: var(--shadow-lg); padding: 6px 0; max-height: 320px; overflow-y: auto; }
+    .pay-menu-h { padding: 6px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .pay-menu-h.owed { color: var(--danger-text); }
+    .pay-menu-h.ok { color: var(--success); }
+    .pay-menu-sep { height: 1px; background: var(--row-line); margin: 6px 0; }
+    .pay-menu-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; padding: 7px 12px; border: 0; background: none; font: 13px var(--font-body); color: #111; cursor: pointer; text-align: left; white-space: nowrap; }
+    .pay-menu-item:hover, .pay-menu-item.sel { background: var(--accent-soft); }
+    .pay-menu-item span { display: inline-flex; align-items: center; gap: 6px; }
+    .pay-menu-item.paid { color: var(--text-2); }
+    .pay-menu-item.paid svg { color: var(--success); }
+    .pay-menu-r { color: var(--muted); font-size: 12.5px; }
+    .pay-split { display: flex; align-items: center; gap: 10px; margin: -2px 0 10px; flex-wrap: wrap; }
+    .pay-split button { height: 30px; padding: 0 12px; border-radius: 7px; border: 0; background: var(--accent-soft); color: var(--navy); font: 600 13px var(--font-body); cursor: pointer; }
+    .pay-split button:hover { background: var(--navy-line); }
+    .pay-split span { font-size: 12px; color: var(--muted); }
+    .pay-bal { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .pay-bal.ok { color: var(--success); }
+    .pay-bal.over { color: var(--needs-text); }
+    .pay-method-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; margin-right: 6px; border-radius: 5px; background: var(--accent-soft); color: var(--navy); font-size: 11.5px; font-weight: 600; }
     /* v11.2: Money and Paperwork as a summary strip, cards for open items, pills for finished items */
     .deal-sum { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 28px; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
     .deal-sum-l { flex: none; }
@@ -2347,7 +2371,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.2</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.3</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -3768,13 +3792,15 @@
       </div>
       <!-- PAYMENT TAB -->
       <div id="modal-tab-payment">
-        <div style="display:grid;grid-template-columns:1.1fr 1.5fr 1.2fr 1.3fr 96px 36px;gap:8px;margin-bottom:8px;">
-          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);">
-            Client</div>
+        <div class="pay-row" style="margin-bottom:8px;">
           <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);">
             Payment Type</div>
           <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);">
+            Client</div>
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);">
             Amount</div>
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);">
+            Method</div>
           <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);">
             Notes</div>
           <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted);">
@@ -5003,7 +5029,7 @@
         '<th>Client</th><th>Type</th><th>Details</th><th style="text-align:right;">Amount</th><th style="text-align:right;">Date</th><th style="width:40px;"></th>',
         p => {
           const i = _sortedLog.indexOf(p);
-          const detail = (p.notes || '') + _logViewBtn(p.imageUrl);
+          const detail = (p.method ? '<span class="pay-method-tag">' + keysEsc(p.method) + '</span>' : '') + (p.notes || '') + _logViewBtn(p.imageUrl);
           return '<tr><td style="font-weight:500;">' + (p.client || '—') + '</td><td>' + (itemLabel(p.type) || '—') + '</td><td style="color:var(--muted);font-size:12px;">' + detail + '</td><td style="text-align:right;">' + (p.amount ? '$' + parseFloat(p.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—') + '</td><td style="text-align:right;color:var(--muted);">' + (p.date || '—') + '</td><td style="text-align:center;white-space:nowrap;">' + _logEditBtn(i) + _logDelBtn(i) + '</td></tr>';
         });
       const paperworkLogHTML = '<div class="deal-sec">Paperwork Log</div>' + _logRows(_ppwRows,
@@ -6090,31 +6116,65 @@
 
     // ── PAYMENT ROWS ──
     function addPaymentRow() {
-      paymentRows.push({ id: ++paymentRowId, client: '', type: '', amount: '', notes: '', imageUrl: '' });
+      paymentRows.push({ id: ++paymentRowId, client: '', type: '', amount: '', method: '', notes: '', imageUrl: '' });
       renderPaymentRows();
     }
     function removePaymentRow(id) {
       paymentRows = paymentRows.filter(r => r.id !== id); renderPaymentRows();
     }
+    // v11.3 — Type comes first, then Client (a menu that groups tenants by whether they paid
+    // toward that type), Amount, Method (required on new entries), Notes.
+    const PAYMENT_METHODS = ['Check', 'DepositLink', 'Money order', 'Wire', 'Other'];
+    const _payM = v => '$' + (Math.round((v || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: (Math.round((v || 0) * 100) % 100) ? 2 : 0, maximumFractionDigits: 2 });
+    // Log dates are "MM/DD/YYYY" (older ones may be ISO); this sorts either.
+    function payLogDateKey(s) {
+      const m = String(s || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      return m ? m[3] + m[1].padStart(2, '0') + m[2].padStart(2, '0') : String(s || '').replace(/-/g, '');
+    }
+    // Who on this deal paid toward `type` (from the Payments Log), who did not, and an even
+    // share of what is still owed for each tenant who did not.
+    function paymentClientStatus(deal, type) {
+      const clients = ((deal && deal.clients) || []).map(c => c.name).filter(Boolean);
+      const skip = editingPaymentEntry ? editingPaymentEntry.origIdx : -1;
+      const paid = {};
+      ((deal && deal.paymentLog) || []).forEach((p, i) => {
+        if (i === skip || p.type !== type || !p.client) return;
+        const o = paid[p.client] || (paid[p.client] = { sum: 0, last: '' });
+        o.sum += parseFloat(p.amount) || 0;
+        if (!o.last || payLogDateKey(p.date) > payLogDateKey(o.last)) o.last = p.date || '';
+      });
+      const unpaid = clients.filter(n => !paid[n]);
+      const left = deal ? receiptRemaining(deal, type) : 0;
+      const share = unpaid.length ? Math.floor(left / unpaid.length * 100) / 100 : 0;
+      return { clients, paid, unpaid, left, share };
+    }
+    // What the other rows in this pop-up already cover for `type`.
+    function paymentRowsSum(type, exceptId) {
+      return paymentRows.reduce((s, o) => { const n = parseFloat(o.amount); return o.id !== exceptId && o.type === type && isFinite(n) ? s + n : s; }, 0);
+    }
+    // Amount to fill when a row has a type: the client's share if they have not paid toward
+    // it, the whole balance if every tenant already paid something, else nothing.
+    function suggestedPaymentAmount(deal, r) {
+      if (!deal || !r.type) return 0;
+      const st = paymentClientStatus(deal, r.type);
+      let amt = 0;
+      if (r.client && st.unpaid.includes(r.client)) amt = st.unpaid.length === 1 ? st.left : st.share;
+      else if (!st.unpaid.length || (!r.client && st.clients.length <= 1)) amt = st.left;
+      const room = Math.round((st.left - paymentRowsSum(r.type, r.id)) * 100) / 100;
+      return Math.max(0, Math.min(amt, room));
+    }
+
     function renderPaymentRows() {
       const deal = db.deals.find(d => d.id === paymentDealId);
       const clients = deal ? (deal.clients || []) : [];
       const singleClient = clients.length === 1 ? clients[0].name : '';
-      const clientOpts = clients.length === 1
-        ? `<option value="${clients[0].name}">${clients[0].name}</option>`
-        : `<option value="">Select client</option>` + clients.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
-      const typeOpts = Object.keys(PAYMENT_TYPE_MAP)
-        .filter(t => deal && parseFloat(deal[PAYMENT_NEEDED_MAP[t]] || 0) > parseFloat(deal[PAYMENT_TYPE_MAP[t]] || 0))
-        .map(t => `<option value="${t}">${t}</option>`).join('');
-      document.getElementById('payment-rows').innerHTML = paymentRows.map(r => {
+      const fld = 'padding:0 10px;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;font-family:var(--font-body);font-size:13px;outline:none;width:100%;';
+      const html = paymentRows.map(r => {
         if (singleClient && !r.client) r.client = singleClient;
         // In edit mode, show all types; otherwise only show types with remaining balance
         const typeKeys = editingPaymentEntry
           ? Object.keys(PAYMENT_TYPE_MAP)
           : Object.keys(PAYMENT_TYPE_MAP).filter(t => deal && parseFloat(deal[PAYMENT_NEEDED_MAP[t]] || 0) > parseFloat(deal[PAYMENT_TYPE_MAP[t]] || 0));
-        const clientSelectOpts = clients.length === 1
-          ? `<option value="${clients[0].name}" selected>${clients[0].name}</option>`
-          : `<option value="">Select client</option>` + clients.map(c => `<option value="${c.name}"${r.client === c.name ? ' selected' : ''}>${c.name}</option>`).join('');
         const uploadBtn = r.imageUrl
           ? `<div style="display:flex;gap:4px;align-items:center;">
         <a href="${r.imageUrl}" target="_blank" title="View attached image" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:36px;background:var(--success);color:#fff;border-radius:7px;text-decoration:none;font-size:13px;">✓</a>
@@ -6122,34 +6182,134 @@
         <button onclick="removeRowAttachment('payment',${r.id})" title="Remove attachment" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:36px;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;cursor:pointer;color:var(--muted);padding:0;font-size:13px;line-height:1;" onmouseover="this.style.borderColor='var(--danger)';this.style.color='var(--danger)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">&#10005;</button>
       </div>`
           : `<button onclick="triggerPaymentImageUpload(${r.id})" title="Attach photo" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:36px;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;cursor:pointer;color:var(--muted);padding:0;" onmouseover="this.style.borderColor='#000';this.style.color='#000'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>`;
-        return `<div style="display:grid;grid-template-columns:1.1fr 1.5fr 1.2fr 1.3fr 96px 36px;gap:8px;margin-bottom:8px;align-items:center;">
-      <select onchange="updatePaymentRow(${r.id},'client',this.value)" style="padding:0 10px;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;font-family:var(--font-body);font-size:13px;outline:none;width:100%;">${clientSelectOpts}</select>
-      <select onchange="setPaymentRowType(${r.id},this.value)" style="padding:0 10px;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;font-family:var(--font-body);font-size:13px;outline:none;width:100%;"><option value="">Select type</option>${typeKeys.map(t => `<option value="${t}"${r.type === t ? ' selected' : ''}>${itemLabel(t)}</option>`).join('')}</select>
+        const clientBtn = `<button type="button" class="pay-client-btn${r.client ? '' : ' empty'}" onclick="openPayClientMenu(${r.id}, this)">${keysEsc(r.client || 'Select client')}</button>`;
+        const methodSel = `<select onchange="updatePaymentRow(${r.id},'method',this.value);this.style.color=this.value?'':'var(--muted)'" style="${fld}${r.method ? '' : 'color:var(--muted);'}"><option value="">Method</option>${PAYMENT_METHODS.map(m => `<option value="${m}"${r.method === m ? ' selected' : ''} style="color:var(--text);">${m}</option>`).join('')}</select>`;
+        let split = '';
+        if (deal && r.type && !r.client && !editingPaymentEntry) {
+          const st = paymentClientStatus(deal, r.type);
+          const used = paymentRows.filter(o => o.id !== r.id && o.type === r.type && o.client).map(o => o.client);
+          const who = st.unpaid.filter(n => !used.includes(n));
+          const amt = Math.round((st.left - paymentRowsSum(r.type, r.id)) * 100) / 100;
+          if (who.length >= 2 && amt > 0) {
+            const paidNames = Object.keys(st.paid);
+            split = `<div class="pay-split"><button type="button" onclick="splitPaymentRow(${r.id})">Split ${_payM(amt)} between ${who.length} tenants</button><span>${_payM(Math.floor(amt / who.length * 100) / 100)} each${paidNames.length ? ' · ' + keysEsc(paidNames.join(', ')) + ' already paid' : ''}</span></div>`;
+          }
+        }
+        return `<div class="pay-row">
+      <select onchange="setPaymentRowType(${r.id},this.value)" style="${fld}"><option value="">Select type</option>${typeKeys.map(t => `<option value="${t}"${r.type === t ? ' selected' : ''}>${itemLabel(t)}</option>`).join('')}</select>
+      ${clientBtn}
       <div style="position:relative;"><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none;">$</span>
-        <input type="number" step="0.01" placeholder="0.00" value="${r.amount || ''}" oninput="updatePaymentRow(${r.id},'amount',this.value)" style="padding:0 10px 0 24px;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;font-family:var(--font-body);font-size:13px;outline:none;width:100%;"></div>
-      <input type="text" placeholder="Notes (optional)" value="${r.notes || ''}" oninput="updatePaymentRow(${r.id},'notes',this.value)" style="padding:0 10px;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;font-family:var(--font-body);font-size:13px;outline:none;width:100%;">
+        <input type="number" step="0.01" placeholder="0.00" value="${r.amount || ''}" oninput="updatePaymentRow(${r.id},'amount',this.value);refreshPaymentBalance()" style="${fld}padding-left:24px;"></div>
+      ${methodSel}
+      <input type="text" placeholder="Notes (optional)" value="${r.notes || ''}" oninput="updatePaymentRow(${r.id},'notes',this.value)" style="${fld}">
       ${uploadBtn}
       <button onclick="removePaymentRow(${r.id})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:20px;padding:0;line-height:1;">×</button>
-    </div>`;
+    </div>${split}`;
       }).join('');
+      document.getElementById('payment-rows').innerHTML = html + '<div id="pay-bal-box">' + paymentBalanceHTML(deal) + '</div>';
+    }
+    // One line per type: what the rows add up to against what is still owed on it.
+    function refreshPaymentBalance() {
+      const box = document.getElementById('pay-bal-box');
+      if (box) box.innerHTML = paymentBalanceHTML(db.deals.find(d => d.id === paymentDealId));
+    }
+    function paymentBalanceHTML(deal) {
+      let bal = '';
+      if (deal && !editingPaymentEntry) {
+        [...new Set(paymentRows.filter(r => r.type && parseFloat(r.amount) > 0).map(r => r.type))].forEach(t => {
+          const n = paymentRows.filter(r => r.type === t && parseFloat(r.amount) > 0).length;
+          const sum = Math.round(paymentRowsSum(t, null) * 100) / 100, left = Math.round(receiptRemaining(deal, t) * 100) / 100;
+          const lbl = keysEsc(itemLabel(t));
+          bal += sum === left ? `<div class="pay-bal ok">${CHECK_SVG}${n} row${n === 1 ? '' : 's'} · ${_payM(sum)} of ${_payM(left)} left on ${lbl}</div>`
+            : sum > left ? `<div class="pay-bal over">${_payM(sum)} entered · ${_payM(sum - left)} more than the ${_payM(left)} left on ${lbl}</div>`
+            : `<div class="pay-bal">${_payM(sum)} of ${_payM(left)} left on ${lbl}</div>`;
+        });
+      }
+      return bal;
     }
     function updatePaymentRow(id, field, val) {
       const r = paymentRows.find(r => r.id === id); if (r) r[field] = val;
     }
-    // v9.3 — picking a type fills an empty Amount with the balance still owed on it,
-    // less what other rows of the same type in this modal already cover. Edit mode is untouched.
+    // v9.3 — picking a type fills an empty Amount. v11.3: with several tenants it fills the
+    // client's share (see suggestedPaymentAmount); with no client yet it waits for one or a Split.
     function setPaymentRowType(id, type) {
       const r = paymentRows.find(r => r.id === id); if (!r) return;
       r.type = type;
       const deal = db.deals.find(d => d.id === paymentDealId);
       if (!editingPaymentEntry && deal && type && !(String(r.amount || '').trim())) {
-        const otherRows = paymentRows.reduce((sum, o) => {
-          const n = parseFloat(o.amount);
-          return o.id !== id && o.type === type && isFinite(n) ? sum + n : sum;
-        }, 0);
-        const left = Math.round((receiptRemaining(deal, type) - otherRows) * 100) / 100;
-        if (left > 0) { r.amount = String(left); renderPaymentRows(); }
+        const amt = suggestedPaymentAmount(deal, r);
+        if (amt > 0) r.amount = String(amt);
       }
+      renderPaymentRows();
+    }
+    function pickPaymentClient(id, name) {
+      closePayClientMenu();
+      const r = paymentRows.find(r => r.id === id); if (!r) return;
+      r.client = name;
+      const deal = db.deals.find(d => d.id === paymentDealId);
+      if (!editingPaymentEntry && deal && r.type && !(String(r.amount || '').trim())) {
+        const amt = suggestedPaymentAmount(deal, r);
+        if (amt > 0) r.amount = String(amt);
+      }
+      renderPaymentRows();
+    }
+    // Replace a typed row with one row per tenant who has not paid toward that type. Even
+    // shares; the last row takes the leftover cents so the rows add up to the balance.
+    function splitPaymentRow(id) {
+      const deal = db.deals.find(d => d.id === paymentDealId);
+      const r = paymentRows.find(r => r.id === id); if (!deal || !r || !r.type) return;
+      const st = paymentClientStatus(deal, r.type);
+      const used = paymentRows.filter(o => o.id !== id && o.type === r.type && o.client).map(o => o.client);
+      const who = st.unpaid.filter(n => !used.includes(n));
+      const cents = Math.round((st.left - paymentRowsSum(r.type, id)) * 100);
+      if (who.length < 2 || cents <= 0) return;
+      const each = Math.floor(cents / who.length);
+      const rows = who.map((n, i) => ({ id: i === 0 ? r.id : ++paymentRowId, client: n, type: r.type,
+        amount: ((i === who.length - 1 ? cents - each * (who.length - 1) : each) / 100).toFixed(2),
+        method: r.method || '', notes: i === 0 ? (r.notes || '') : '', imageUrl: i === 0 ? (r.imageUrl || '') : '' }));
+      const at = paymentRows.indexOf(r);
+      paymentRows.splice(at, 1, ...rows);
+      renderPaymentRows();
+    }
+    let _payMenuRow = null;
+    function openPayClientMenu(id, btn) {
+      const r = paymentRows.find(x => x.id === id); if (!r) return;
+      const deal = db.deals.find(d => d.id === paymentDealId); if (!deal) return;
+      let m = document.getElementById('pay-client-menu');
+      if (!m) {
+        m = document.createElement('div'); m.id = 'pay-client-menu'; m.className = 'pay-menu';
+        document.body.appendChild(m);
+        document.addEventListener('mousedown', e => { if (m.style.display === 'block' && !m.contains(e.target) && !e.target.closest('.pay-client-btn')) closePayClientMenu(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.style.display === 'block') { e.stopPropagation(); closePayClientMenu(); } }, true);
+        document.getElementById('payment-overlay').addEventListener('scroll', closePayClientMenu, true);
+      }
+      if (_payMenuRow === id && m.style.display === 'block') { closePayClientMenu(); return; }
+      _payMenuRow = id;
+      const item = (name, right, paidRow) => `<button type="button" class="pay-menu-item${r.client === name ? ' sel' : ''}${paidRow ? ' paid' : ''}" data-n="${keysEsc(name)}" onclick="pickPaymentClient(${id}, this.dataset.n)"><span>${paidRow ? CHECK_SVG : ''}${keysEsc(name)}</span><span class="pay-menu-r">${right}</span></button>`;
+      const names = (deal.clients || []).map(c => c.name).filter(Boolean);
+      let h = '';
+      if (!names.length) h = '<div class="pay-menu-h">No clients on this deal</div>';
+      else if (!r.type) h = names.map(n => item(n, '')).join('');
+      else {
+        const st = paymentClientStatus(deal, r.type);
+        if (st.unpaid.length) h += `<div class="pay-menu-h owed">Not paid yet${st.left > 0 ? ' · ' + _payM(st.left) + ' left' : ''}</div>`
+          + st.unpaid.map(n => item(n, st.left > 0 ? _payM(st.unpaid.length === 1 ? st.left : st.share) : '')).join('');
+        const paidNames = names.filter(n => st.paid[n]);
+        if (paidNames.length) h += `${st.unpaid.length ? '<div class="pay-menu-sep"></div>' : ''}<div class="pay-menu-h ok">Already paid</div>`
+          + paidNames.map(n => item(n, `paid ${_payM(st.paid[n].sum)}${st.paid[n].last ? ' · ' + keysEsc(String(st.paid[n].last).slice(0, 5)) : ''}`, true)).join('');
+      }
+      m.innerHTML = h;
+      const b = btn.getBoundingClientRect();
+      m.style.display = 'block';
+      m.style.minWidth = Math.max(b.width, 280) + 'px';
+      m.style.left = Math.min(b.left, window.innerWidth - m.offsetWidth - 8) + 'px';
+      const below = b.bottom + 4, h2 = m.offsetHeight;
+      m.style.top = (below + h2 > window.innerHeight - 8 ? Math.max(8, b.top - h2 - 4) : below) + 'px';
+    }
+    function closePayClientMenu() {
+      const m = document.getElementById('pay-client-menu');
+      if (m) m.style.display = 'none';
+      _payMenuRow = null;
     }
 
     // ── PAYMENT IMAGE UPLOAD ──
@@ -6544,7 +6704,7 @@
         renderPaperworkRows();
       } else {
         activePaymentTab = 'payment';
-        paymentRows.push({ id: ++paymentRowId, client: entry.client || '', type: entry.type || '', amount: entry.amount || '', notes: entry.notes || '', imageUrl: entry.imageUrl || '' });
+        paymentRows.push({ id: ++paymentRowId, client: entry.client || '', type: entry.type || '', amount: entry.amount || '', method: entry.method || '', notes: entry.notes || '', imageUrl: entry.imageUrl || '' });
         switchPaymentTab('payment');
         renderPaymentRows();
       }
@@ -6561,6 +6721,8 @@
         const rows = paymentRows.filter(r => r.type && parseFloat(r.amount) > 0);
         if (!rows.length) { alert('Please add at least one payment with a type and amount.'); return; }
         for (const r of rows) { if (!r.client) { alert('Please select a client for each row.'); return; } }
+        // v11.3: new entries need a method. Old entries edited here may stay blank.
+        if (!editingPaymentEntry) for (const r of rows) { if (!r.method) { alert('Pick a method for each payment.'); return; } }
 
         if (editingPaymentEntry) {
           // Edit mode: replace existing entry, adjust amounts
@@ -6575,12 +6737,12 @@
           // Replace in log
           // r.imageUrl is seeded from entry.imageUrl in editPaymentEntry(), so no fallback here —
           // falling back to entry.imageUrl would silently restore an attachment the user removed.
-          deal.paymentLog[origIdx] = { client: r.client, type: r.type, amount: parseFloat(r.amount).toFixed(2), date: entry.date || today, notes: r.notes || '', imageUrl: r.imageUrl || '' };
+          deal.paymentLog[origIdx] = { client: r.client, type: r.type, amount: parseFloat(r.amount).toFixed(2), date: entry.date || today, method: r.method || '', notes: r.notes || '', imageUrl: r.imageUrl || '' };
         } else {
           for (const r of rows) {
             const field = PAYMENT_TYPE_MAP[r.type];
             if (field) { const cur = parseFloat(deal[field] || 0); deal[field] = (cur + parseFloat(r.amount)).toFixed(2); }
-            deal.paymentLog.push({ client: r.client, type: r.type, amount: parseFloat(r.amount).toFixed(2), date: today, notes: r.notes || '', imageUrl: r.imageUrl || '' });
+            deal.paymentLog.push({ client: r.client, type: r.type, amount: parseFloat(r.amount).toFixed(2), date: today, method: r.method, notes: r.notes || '', imageUrl: r.imageUrl || '' });
           }
         }
       } else {
