@@ -2371,7 +2371,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.3</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.4</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -6089,7 +6089,7 @@
       editingPaymentEntry = null;
       document.getElementById('payment-modal-save-btn').textContent = 'Save';
       document.getElementById('payment-modal-title').textContent = 'Log Payment or Paperwork';
-      document.getElementById('payment-modal-tabs').style.display = '';
+      document.getElementById('payment-modal-tabs').style.display = 'flex';
       document.getElementById('payment-add-row-btn').style.display = '';
       document.getElementById('paperwork-add-row-btn').style.display = '';
       addPaymentRow();
@@ -6100,7 +6100,7 @@
       document.getElementById('payment-overlay').classList.remove('open');
       paymentDealId = null; paymentRows = []; paperworkRows = [];
       editingPaymentEntry = null;
-      document.getElementById('payment-modal-tabs').style.display = '';
+      document.getElementById('payment-modal-tabs').style.display = 'flex';
       document.getElementById('payment-add-row-btn').style.display = '';
       document.getElementById('paperwork-add-row-btn').style.display = '';
     }
