@@ -996,6 +996,18 @@
       width: 100%;
     }
 
+    /* v11.1: our own arrow, 10px from the right edge, for every dropdown. !important beats
+       the inline "background:" and "padding:" on the row selects, which would hide or crowd it. */
+    select:not([multiple]) {
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: right 10px center !important;
+      background-size: 12px 12px !important;
+      padding-right: 28px !important;
+    }
+
     input:focus,
     select:focus,
     textarea:focus {
@@ -1244,6 +1256,9 @@
     .deal-note { background: var(--needs-bg); border: 1px solid var(--border); border-left: 3px solid var(--needs-text); border-radius: 8px; padding: 10px 14px 12px; margin-bottom: 18px; }
     .deal-note .deal-sec { margin-bottom: 4px; }
     .deal-note-text { font-size: 14px; line-height: 1.6; white-space: pre-wrap; color: var(--text); }
+    .deal-note-add { display: block; width: 100%; text-align: left; margin-bottom: 18px; padding: 10px 14px; background: none; border: 1px dashed var(--border-strong); border-radius: 8px; color: var(--muted); font-family: var(--font-body); font-size: 13px; cursor: pointer; }
+    .deal-note-add:hover { border-color: var(--accent); color: var(--accent); }
+    .deal-note textarea { height: auto; min-height: 76px; padding: 8px 10px; line-height: 1.5; resize: vertical; background: #fff; }
     .deal-sec-row .card-edit-btn { margin-left: 4px; }
     .deal-sec-line { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
     .deal-sec-line .deal-sec { margin-bottom: 0; }
@@ -2313,7 +2328,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.0</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.1</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -5040,7 +5055,7 @@
       const paperCards = [];
       if (parseInt(d.ncfNeeded || 0) > 0) {
         const owed = parseInt(d.ncfNeeded || 0) > parseInt(d.ncfReceived || 0);
-        paperCards.push(_card('Notarized Cosigner Forms', owed,
+        paperCards.push(_card('Cosigner Forms', owed,
           owed ? _amt((parseInt(d.ncfNeeded || 0) - parseInt(d.ncfReceived || 0)) + ' needed', 'owed') : _paidAmt('Received'), [
           _fld('Due', owed ? `<span style="color:var(--danger-text);">${formatDate(d.ncfDue)}</span>` : formatDate(d.ncfDue)),
           _fld('Delivered?', _delVal(d.ncfDelivered, owed))],
@@ -5165,7 +5180,8 @@
       <div class="deal-main">
         <div class="deal-tabs">${_tabsBtn('deal', 'Deal')}${_tabsBtn('logs', 'Log', `<span class="deal-count">${logsCount}</span>`)}${_tabsBtn('files', 'Files', `<span class="deal-count">${_filesCount}</span>`)}</div>
         <div class="deal-panel" data-panel="deal">
-          ${d.additionalInfo ? `<div class="deal-note"><div class="deal-sec deal-sec-row"><span>Additional information</span>${pencil}</div><div class="deal-note-text">${d.additionalInfo}</div></div>` : ''}
+          ${d.additionalInfo ? `<div class="deal-note" id="deal-note-box"><div class="deal-sec deal-sec-row"><span>Additional information</span>${isAdmin() ? `<button class="card-edit-btn" onclick="editDealNote('${d.id}')" title="Edit additional information">${PENCIL_SVG}</button>` : ''}</div><div class="deal-note-text">${d.additionalInfo}</div></div>`
+            : isAdmin() ? `<div id="deal-note-box"><button class="deal-note-add" onclick="editDealNote('${d.id}')">+ Add additional information</button></div>` : ''}
           ${moneyCards.length ? `<div class="deal-sec-line"><div class="deal-sec">Money</div><span>${moneyOwed} owed · ${moneyCards.length - moneyOwed} paid</span></div><div class="deal-cards">${_sortOwed(moneyCards)}</div>` : ''}
           ${paperCards.length ? `<div class="deal-sec-line"><div class="deal-sec">Paperwork</div><span>${paperOwed} needed · ${paperCards.length - paperOwed} received</span></div><div class="deal-cards">${_sortOwed(paperCards)}</div>` : ''}
         </div>
@@ -5178,6 +5194,28 @@
       </div>
     </div>`;
       pinDealBand();
+    }
+
+    // v11.1: write or change Additional information on the deal page, without the Edit Deal form.
+    const PENCIL_SVG = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+    function editDealNote(dealId) {
+      const d = db.deals.find(x => x.id === dealId), box = document.getElementById('deal-note-box');
+      if (!d || !box || !isAdmin()) return;
+      box.className = 'deal-note';
+      box.innerHTML = `<div class="deal-sec">Additional information</div>
+        <textarea id="deal-note-input" rows="3" placeholder="Anything about this deal that does not fit another field">${keysEsc(d.additionalInfo || '')}</textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;"><button class="btn btn-ghost btn-sm" onclick="openDealDetail('${d.id}')">Cancel</button><button class="btn btn-primary btn-sm" id="deal-note-save" onclick="saveDealNote('${d.id}')">Save</button></div>`;
+      const ta = document.getElementById('deal-note-input');
+      ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+    async function saveDealNote(dealId) {
+      const d = db.deals.find(x => x.id === dealId), ta = document.getElementById('deal-note-input');
+      if (!d || !ta) return;
+      document.getElementById('deal-note-save').disabled = true;
+      d.additionalInfo = ta.value.trim();
+      d.lastUpdated = new Date().toISOString();
+      await saveRecord('deals', d);
+      openDealDetail(dealId);
     }
 
     // The deal band stays pinned under the header; the page scrolls under it.
