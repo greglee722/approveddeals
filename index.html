@@ -1211,6 +1211,36 @@
     .rem-trash { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; vertical-align: top; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; margin-left: 2px; }
     .rem-trash:hover { color: var(--danger); border-color: var(--danger-line); background: var(--danger-soft); }
 
+    /* DELIVERIES (v11.7): To deliver row, Mark delivered pop-up, item detail pop-up */
+    .deal-pill.click { cursor: pointer; }
+    .deal-pill.click:hover { box-shadow: 0 0 0 2px rgba(35, 131, 79, .28); }
+    .dlv-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; padding: 10px 12px; border: 1px solid #f1dcae; background: #fffaf0; border-radius: 10px; }
+    .dlv-l { font-size: 12px; font-weight: 700; color: var(--needs-text); margin-right: 4px; white-space: nowrap; }
+    .dlv-pill { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; background: #fdf3e1; border: 1px solid #f1dcae; color: #6b4500; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .dlv-pill.btn-in { padding-right: 4px; }
+    .dlv-pill:hover { border-color: #d9b56a; }
+    .dlv-pill button { height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid #d9b56a; background: #fff; color: var(--navy); font: 700 12px var(--font-body); display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .dlv-pill button:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .dlv-all { margin-left: auto; background: none; border: 0; padding: 0; font: 600 12.5px var(--font-body); color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+    .dlv-sub { font-size: 12.5px; color: var(--muted); }
+    .dlv-hint { font-size: 12px; color: var(--muted); }
+    .dlvd-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+    .dlvd-head .mini-title { margin-bottom: 2px; }
+    .dlvd-tags { margin-left: auto; display: flex; gap: 6px; align-items: center; flex: none; }
+    .dlvd-tag { height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; background: var(--success-soft); color: #1d6b41; }
+    .dlvd-tag.warn { background: #fdf3e1; color: #6b4500; }
+    .dlvd-x { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); border-radius: 6px; width: 28px; height: 28px; font-size: 18px; line-height: 1; cursor: pointer; }
+    .dlvd-row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--row-line); font-size: 13px; }
+    .dlvd-row > span:first-child { color: var(--muted); white-space: nowrap; }
+    .dlvd-row > span:last-child { color: #111; text-align: right; }
+    .dlvd-box .deal-sec { margin: 16px 0 4px; }
+    .dlvd-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .dlvd-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; padding: 6px 8px; }
+    .dlvd-table td { padding: 7px 8px; border-top: 1px solid var(--row-line); white-space: nowrap; }
+    .dlvd-table td.n { white-space: normal; color: var(--muted); }
+    .dlvd-view { font: 600 11px var(--font-body); border: 1px solid var(--border); background: var(--surface2); border-radius: 4px; padding: 1px 7px; cursor: pointer; color: var(--navy); }
+    .dlvd-undo { margin-right: auto; background: none; border: 0; padding: 0; font: 600 12.5px var(--font-body); color: var(--danger-text); cursor: pointer; }
+
     /* TOAST */
     #toast {
       position: fixed;
@@ -2437,7 +2467,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.6</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.7</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -3724,6 +3754,24 @@
     </div>
   </div>
 
+  <!-- v11.7: Mark delivered (date + notes) and the item detail pop-up from the deal page. -->
+  <div class="mini-overlay" id="dlv-overlay" onclick="if(event.target===this)closeMarkDelivered()">
+    <div class="mini-modal" style="width:460px;">
+      <div class="mini-title" style="margin-bottom:2px;">Mark delivered</div>
+      <div class="dlv-sub" id="dlv-sub"></div>
+      <div class="form-group" style="margin-top:14px;"><label>Delivered on</label><input type="date" id="dlv-date" style="width:180px;"></div>
+      <div class="form-group"><label>Notes <span style="font-weight:400;color:var(--muted);">(optional)</span></label>
+        <textarea id="dlv-notes" rows="3" placeholder="Who you gave it to, check number, how it was sent"></textarea></div>
+      <div class="dlv-hint">Saved to the deal's Log tab with the date.</div>
+      <div class="mini-footer"><button class="btn btn-ghost" onclick="closeMarkDelivered()">Cancel</button><button
+          class="btn btn-primary" id="dlv-save" onclick="saveMarkDelivered()">Mark delivered</button></div>
+    </div>
+  </div>
+  <div class="mini-overlay" id="dlvd-overlay" onclick="if(event.target===this)closeDealItem()">
+    <div class="mini-modal dlvd-box" id="dlvd-box" style="width:600px;max-height:90vh;overflow-y:auto;"></div>
+  </div>
+  <div id="dlv-undo" class="inv-undo" role="status" aria-live="polite"></div>
+
   <div class="mini-overlay" id="reminder-overlay" onclick="if(event.target===this)closeReminderModal()">
     <div class="mini-modal" style="width:560px;max-height:90vh;display:flex;flex-direction:column;">
       <div class="mini-title" id="reminder-modal-title" style="flex-shrink:0;">Add Reminder</div>
@@ -4993,9 +5041,16 @@
       // correct it short of a reload.
       const prev = {};
       fields.forEach(f => { prev[f] = deal[f]; });
-      const prevStage = deal.stage, prevUpdated = deal.lastUpdated;
+      const prevStage = deal.stage, prevUpdated = deal.lastUpdated, prevDeliveries = deal.deliveries;
 
       fields.forEach(f => { deal[f] = 'Yes'; });
+      // v11.7: date each item, as Mark delivered on the deal page does. Only when the deal
+      // already carries the list, so this button keeps working before 02h-deliveries.sql runs.
+      if (Array.isArray(deal.deliveries)) {
+        const by = (currentUser && (currentUser.name || currentUser.email)) || '', today = keysToday();
+        deal.deliveries = deal.deliveries.concat(issues.map(i => Object.keys(DLV_ITEMS).find(k => DLV_ITEMS[k].issue === i)).filter(Boolean)
+          .map(k => ({ id: dlvNewId(), item: k, date: today, notes: '', by })));
+      }
       // computeAutoStage() only runs from autoStage(), which is wired to the deal-modal form
       // fields — nothing recomputes the stage outside that modal. Without this the deal drops
       // off this tab still reading "Approved Deal" in the Stage column it just left.
@@ -5016,6 +5071,7 @@
       if (error) {
         Object.keys(prev).forEach(f => { deal[f] = prev[f]; });
         deal.stage = prevStage; deal.lastUpdated = prevUpdated;
+        if (Array.isArray(prevDeliveries)) deal.deliveries = prevDeliveries;
         showSync('Save failed: ' + error.message, 'error');
         setTimeout(hideSync, 4000);
         console.error(error);
@@ -5025,6 +5081,222 @@
       showSync('Saved ✓', 'success');
       setTimeout(hideSync, 1500);
       renderDeliveryTable(); applyFilters(); renderStats();
+    }
+
+    // ── DELIVERIES (v11.7) ──
+    // Mark one item delivered from the deal page with a date and notes, and open any finished
+    // item to see its payments and delivery. Each mark is kept in `deals.deliveries` (JSONB,
+    // supabase/02h-deliveries.sql): { id, item, date (YYYY-MM-DD), notes, by }.
+    // The six *Delivered fields stay the source of truth for status; this list adds when and how.
+    // ⚠️ Entries are found by id or item, never by array index (see the checks comment).
+    // ⚠️ Before the column exists, a deal object that carries `deliveries` fails EVERY upsert
+    // (PGRST204, see 02f-reminders.sql). So the key is only added by a delivery write, whose
+    // own failure rolls it back off the object.
+    const TRUCK_SVG = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
+    // `issue` is the label getDeliveryIssues() uses; `log` is the paymentLog type.
+    const DLV_ITEMS = {
+      appfee: { title: 'App Fee', log: 'App Fee', need: 'appfeeNeeded', rec: 'appfeeReceived', due: 'appfeeDue', notes: 'appfeeNotes' },
+      fmr: { title: "First Month's Rent", log: 'FMR', need: 'fmrNeeded', rec: 'fmrReceived', due: 'fmrDue', notes: 'fmrNotes', del: 'fmrDelivered', issue: 'FMR' },
+      broker: { title: 'Broker Fee', log: 'Broker Fee', need: 'brokerNeeded', rec: 'brokerReceived', due: 'brokerDue', notes: 'brokerNotes' },
+      lmr: { title: "Last Month's Rent", log: 'LMR', need: 'lmrNeeded', rec: 'lmrReceived', due: 'lmrDue', notes: 'lmrNotes', del: 'lmrDelivered', issue: 'LMR' },
+      secdep: { title: 'Security Deposit', log: 'Security Deposit', need: 'secdepNeeded', rec: 'secdepReceived', due: 'secdepDue', notes: 'secdepNotes', del: 'secdepDelivered', issue: 'Sec Dep' },
+      keyfee: { title: 'Key Fee', log: 'Key Fee', need: 'keyfeeNeeded', rec: 'keyfeeReceived', due: 'keyfeeDue', notes: 'keyfeeNotes', del: 'keyfeeDelivered', issue: 'Key Fee' },
+      ncf: { title: 'Cosigner Forms', log: 'Notarized Cosigner Form', need: 'ncfNeeded', rec: 'ncfReceived', due: 'ncfDue', notes: 'ncfNotes', del: 'ncfDelivered', issue: 'NCF', forms: true },
+      lease: { title: 'Signed Lease', notes: 'leaseNotes', del: 'leaseDelivered', issue: 'Signed Lease' },
+    };
+    const dlvNewId = () => 'dl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+    // Items received and not delivered: the Delivery Needed tab's list. None on a Closed deal,
+    // which that tab does not show either way.
+    function dlvToDeliverKeys(d) {
+      if (!d || !canAutoStage(d.stage, d.stageOverride)) return [];
+      const issues = getDeliveryIssues(d);
+      return Object.keys(DLV_ITEMS).filter(k => DLV_ITEMS[k].issue && issues.includes(DLV_ITEMS[k].issue));
+    }
+    function dlvLatest(d, key) {
+      return (d.deliveries || []).filter(e => e.item === key).sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0] || null;
+    }
+
+    // One write path for Mark delivered, Undo and Undo delivered. Same rules as markAllDelivered():
+    // direct upsert (saveRecord() swallows its error), roll back on failure, recompute the stage
+    // unless the deal is Closed.
+    async function writeDelivery(deal, apply) {
+      const prev = {};
+      Object.values(DLV_ITEMS).forEach(it => { if (it.del) prev[it.del] = deal[it.del]; });
+      const hadList = Object.prototype.hasOwnProperty.call(deal, 'deliveries');
+      const prevList = deal.deliveries, prevStage = deal.stage, prevUpdated = deal.lastUpdated;
+      apply();
+      if (canAutoStage(deal.stage, deal.stageOverride)) deal.stage = computeAutoStage(deal);
+      deal.lastUpdated = new Date().toISOString();
+      showSync('Saving…', 'loading');
+      const { error } = await sb.from('deals').upsert(deal);
+      if (error) {
+        Object.assign(deal, prev);
+        if (hadList) deal.deliveries = prevList; else delete deal.deliveries;
+        deal.stage = prevStage; deal.lastUpdated = prevUpdated;
+        showSync('Save failed: ' + error.message, 'error');
+        setTimeout(hideSync, 4000);
+        console.error(error);
+        dlvRefresh(deal.id);
+        return false;
+      }
+      showSync('Saved ✓', 'success');
+      setTimeout(hideSync, 1500);
+      dlvRefresh(deal.id);
+      return true;
+    }
+    function dlvRefresh(dealId) {
+      const view = document.getElementById('deal-detail-view');
+      if (view && view.style.display !== 'none' && location.hash === '#deal-' + dealId) openDealDetail(dealId);
+      renderDeliveryTable(); applyFilters(); renderStats();
+    }
+
+    let _dlvMark = null;
+    function openMarkDelivered(dealId, keys) {
+      if (!isAdmin()) return;
+      const d = db.deals.find(x => x.id === dealId);
+      if (!d) return;
+      const list = String(keys || '').split(',').filter(k => DLV_ITEMS[k] && DLV_ITEMS[k].del);
+      if (!list.length) return;
+      _dlvMark = { dealId, keys: list };
+      document.getElementById('dlv-sub').textContent = list.map(k => DLV_ITEMS[k].title).join(', ') + ' · ' + (d.name || 'this deal');
+      document.getElementById('dlv-date').value = keysToday();
+      document.getElementById('dlv-notes').value = '';
+      document.getElementById('dlv-save').disabled = false;
+      closeDealItem();
+      document.getElementById('dlv-overlay').classList.add('open');
+      setTimeout(() => document.getElementById('dlv-notes').focus(), 50);
+    }
+    function closeMarkDelivered() {
+      document.getElementById('dlv-overlay').classList.remove('open');
+      _dlvMark = null;
+    }
+    async function saveMarkDelivered() {
+      if (!_dlvMark || !isAdmin()) return;
+      const deal = db.deals.find(x => x.id === _dlvMark.dealId);
+      if (!deal) { closeMarkDelivered(); return; }
+      const date = document.getElementById('dlv-date').value;
+      if (!date) { alert('Pick the date it was delivered.'); return; }
+      const notes = document.getElementById('dlv-notes').value.trim();
+      // Re-read what is still waiting: another tab may have delivered some since the page drew.
+      const open = dlvToDeliverKeys(deal);
+      const keys = _dlvMark.keys.filter(k => open.includes(k));
+      if (!keys.length) { closeMarkDelivered(); dlvRefresh(deal.id); return; }
+      const by = (currentUser && (currentUser.name || currentUser.email)) || '';
+      const added = keys.map(k => ({ id: dlvNewId(), item: k, date, notes, by }));
+      const prevVals = {};
+      keys.forEach(k => { prevVals[DLV_ITEMS[k].del] = deal[DLV_ITEMS[k].del]; });
+      const btn = document.getElementById('dlv-save');
+      btn.disabled = true;
+      const ok = await writeDelivery(deal, () => {
+        keys.forEach(k => { deal[DLV_ITEMS[k].del] = 'Yes'; });
+        deal.deliveries = (deal.deliveries || []).concat(added);
+      });
+      btn.disabled = false;
+      if (!ok) return;
+      closeMarkDelivered();
+      showDeliveryUndo(deal.id, keys, prevVals, added.map(e => e.id));
+    }
+    function showDeliveryUndo(dealId, keys, prevVals, ids) {
+      const el = document.getElementById('dlv-undo');
+      if (!el) return;
+      window._dlvUndo = { dealId, prevVals, ids };
+      const what = keys.length === 1 ? DLV_ITEMS[keys[0]].title : keys.length + ' items';
+      el.innerHTML = `<span>&#10003; ${keysEsc(what)} marked delivered</span><button onclick="undoDelivery()">Undo</button>`;
+      el.classList.add('show');
+      clearTimeout(window._dlvUndoTimer);
+      window._dlvUndoTimer = setTimeout(() => el.classList.remove('show'), 6000);
+    }
+    async function undoDelivery() {
+      const u = window._dlvUndo, el = document.getElementById('dlv-undo');
+      if (el) el.classList.remove('show');
+      clearTimeout(window._dlvUndoTimer);
+      window._dlvUndo = null;
+      if (!u || !isAdmin()) return;
+      const deal = db.deals.find(x => x.id === u.dealId);
+      if (!deal) return;
+      await writeDelivery(deal, () => {
+        Object.assign(deal, u.prevVals);
+        deal.deliveries = (deal.deliveries || []).filter(e => !u.ids.includes(e.id));
+      });
+    }
+    // From the detail pop-up: back to To deliver. Sets Delivered? to No and removes that item's
+    // delivery dates and notes.
+    async function unmarkDelivered(dealId, key) {
+      const deal = db.deals.find(x => x.id === dealId), it = DLV_ITEMS[key];
+      if (!isAdmin() || !deal || !it || !it.del) return;
+      if (!confirm('Undo delivered for ' + it.title + '?\n\nIt goes back to To deliver, and its delivery date and notes are removed.')) return;
+      closeDealItem();
+      await writeDelivery(deal, () => {
+        deal[it.del] = 'No';
+        if (Array.isArray(deal.deliveries)) deal.deliveries = deal.deliveries.filter(e => e.item !== key);
+      });
+    }
+
+    // Detail pop-up for one item: amounts, each payment from the log, and the delivery.
+    function openDealItem(dealId, key) {
+      const d = db.deals.find(x => x.id === dealId), it = DLV_ITEMS[key];
+      if (!d || !it) return;
+      const adm = isAdmin();
+      const usd = v => '$' + (parseFloat(v) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+      const row = (a, b) => `<div class="dlvd-row"><span>${a}</span><span>${b}</span></div>`;
+      const tags = [], rows = [];
+      if (it.need) {
+        const n = parseFloat(d[it.need] || 0), r = parseFloat(d[it.rec] || 0);
+        rows.push(row(it.forms ? 'Forms needed' : 'Needed', it.forms ? n : usd(n)), row('Received', it.forms ? r : usd(r)));
+        if (n > 0 && r >= n) tags.push([it.forms ? 'All received' : 'Paid in full', true]);
+        else if (n > 0) tags.push([it.forms ? `${r} of ${n} received` : usd(n - r) + ' left', false]);
+        if (d[it.due]) rows.push(row('Due', formatDate(d[it.due])));
+      } else {
+        rows.push(row('Received', d.leaseReceived === 'Yes' ? 'Yes' : d.leaseReceived === 'No' ? 'Not yet' : 'No status'));
+        if (d.leaseReceived === 'Yes') tags.push(['Received', true]);
+      }
+      if (d[it.notes]) rows.push(row('Item notes', keysEsc(d[it.notes])));
+      if (key === 'ncf' && d.ncfPartialNotes) rows.push(row('Partial', keysEsc(d.ncfPartialNotes)));
+
+      let payHTML = '';
+      if (it.log) {
+        const pays = (d.paymentLog || []).filter(p => p.type === it.log)
+          .sort((a, b) => payLogDateKey(a.date).localeCompare(payLogDateKey(b.date)));
+        const view = p => p.imageUrl ? `<button class="dlvd-view" onclick="openLightbox('${String(p.imageUrl).replace(/'/g, "\\'")}','${keysEsc(it.title).replace(/'/g, "\\'")}')">View</button>` : '';
+        const head = it.forms
+          ? '<th>Date</th><th>Client</th><th>Cosigner</th><th>Notes</th><th></th>'
+          : '<th>Date</th><th>From</th><th>Method</th><th>Notes</th><th style="text-align:right;">Amount</th><th></th>';
+        const body = pays.length ? pays.map(p => it.forms
+          ? `<tr><td>${keysEsc(p.date || '—')}</td><td style="font-weight:600;">${keysEsc(p.client || '—')}</td><td>${keysEsc(p.cosigner || '—')}</td><td class="n">${keysEsc(p.notes || '')}</td><td>${view(p)}</td></tr>`
+          : `<tr><td>${keysEsc(p.date || '—')}</td><td style="font-weight:600;">${keysEsc(p.client || '—')}</td><td>${p.method ? `<span class="pay-method-tag">${keysEsc(p.method)}</span>` : '—'}</td><td class="n">${keysEsc(p.notes || '')}</td><td style="text-align:right;">${p.amount ? usd(p.amount) : '—'}</td><td>${view(p)}</td></tr>`).join('')
+          : `<tr><td colspan="6" style="color:var(--muted);white-space:normal;">Nothing in the log for this item. Amounts typed into Edit Deal have no log entry.</td></tr>`;
+        payHTML = `<div class="deal-sec">${it.forms ? 'Forms' : 'Payments'} (${pays.length})</div><table class="dlvd-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      }
+
+      let delHTML = '', undoBtn = '';
+      if (it.del) {
+        if (d[it.del] === 'Yes') {
+          tags.push(['Delivered', true]);
+          const e = dlvLatest(d, key);
+          delHTML = e ? row('Delivered on', formatDate(e.date) + (e.by ? ' · by ' + keysEsc(e.by) : '')) + (e.notes ? row('Notes', keysEsc(e.notes)) : '')
+            : row('Delivered on', '<span style="color:var(--muted);">No date recorded</span>');
+          if (adm) undoBtn = `<button class="dlvd-undo" onclick="unmarkDelivered('${d.id}','${key}')">Undo delivered</button>`;
+        } else if (dlvToDeliverKeys(d).includes(key)) {
+          tags.push(['To deliver', false]);
+          delHTML = adm ? `<button class="btn btn-primary" style="margin-top:8px;" onclick="openMarkDelivered('${d.id}','${key}')">&#10003; Mark delivered</button>` : row('Status', 'Not delivered yet');
+        } else {
+          delHTML = row('Status', 'Not delivered');
+        }
+        delHTML = '<div class="deal-sec">Delivery</div>' + delHTML;
+      }
+
+      const sub = [d.name, d.landlordName].filter(Boolean).map(keysEsc).join(' · ');
+      document.getElementById('dlvd-box').innerHTML = `
+        <div class="dlvd-head"><div style="min-width:0;"><div class="mini-title">${keysEsc(it.title)}</div><div class="dlv-sub">${sub}</div></div>
+          <div class="dlvd-tags">${tags.map(t => `<span class="dlvd-tag${t[1] ? '' : ' warn'}">${t[1] ? CHECK_SVG : ''}${keysEsc(t[0])}</span>`).join('')}<button class="dlvd-x" onclick="closeDealItem()" aria-label="Close">×</button></div></div>
+        ${rows.join('')}${payHTML}${delHTML}
+        <div class="mini-footer">${undoBtn}${adm ? `<button class="btn btn-ghost" onclick="closeDealItem();editDeal('${d.id}')">Edit deal</button>` : `<button class="btn btn-ghost" onclick="closeDealItem();openEditRequestModal('${d.id}')">Request edit</button>`}<button class="btn btn-primary" onclick="closeDealItem()">Close</button></div>`;
+      document.getElementById('dlvd-overlay').classList.add('open');
+    }
+    function closeDealItem() {
+      const o = document.getElementById('dlvd-overlay');
+      if (o) o.classList.remove('open');
     }
 
     // ══════════════════════════════════════
@@ -5106,7 +5378,12 @@
           const box = isAdmin() ? `<td style="text-align:center;" onclick="event.stopPropagation()"><input type="checkbox" title="Delivered" ${del ? 'checked' : ''} onchange="toggleCheckDelivered('${d.id}','${k.id}',this.checked)" style="width:15px;height:15px;cursor:pointer;"></td>` : '';
           return `<tr${isAdmin() ? ` onclick="openCheckModal('${d.id}','${k.id}')" style="cursor:pointer;"` : ''}><td style="color:var(--muted);">${when}</td><td>${keysEsc(k.payableTo || '—')}</td><td>${keysEsc(k.memo || '—')}</td><td style="color:var(--muted);font-size:12px;">${keysEsc(k.notes || '—')}</td><td style="text-align:right;">${checkMoney(k.amount)}</td>${box}</tr>`;
         }) : '';
-      const logsCount = _sortedLog.length + _checks.length;
+      // v11.7: dated deliveries from Mark delivered (deal.deliveries).
+      const _dlvs = [...(d.deliveries || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const deliveryLogHTML = _dlvs.length ? '<div class="deal-sec">Delivery Log</div>' + _logRows(_dlvs,
+        '<th>Item</th><th>Notes</th><th>By</th><th style="text-align:right;">Delivered</th>',
+        e => `<tr><td style="font-weight:500;white-space:nowrap;">${keysEsc((DLV_ITEMS[e.item] || {}).title || e.item || '—')}</td><td style="color:var(--muted);font-size:12px;">${keysEsc(e.notes || '')}</td><td style="white-space:nowrap;">${keysEsc(e.by || '—')}</td><td style="text-align:right;white-space:nowrap;">${formatDate(e.date)}</td></tr>`) : '';
+      const logsCount = _sortedLog.length + _checks.length + _dlvs.length;
 
       // ── Money & Paperwork (v11.2): a summary strip, a card for each open item, a pill for each finished item ──
       const _usd0 = v => '$' + Math.round(v || 0).toLocaleString('en-US');
@@ -5122,16 +5399,29 @@
 
       // Money: tenant items. The landlord commission is not tenant money, so it stays out of the strip totals.
       const _mItems = [];
-      const _mAdd = (title, needed, received, due, delivered, notes) => {
+      const _mAdd = (title, needed, received, due, delivered, notes, key) => {
         const n = parseFloat(needed || 0), r = Math.min(parseFloat(received || 0), n);
-        if (n > 0) _mItems.push({ title, n, r, due, delivered, notes });
+        if (n > 0) _mItems.push({ title, n, r, due, delivered, notes, key });
       };
-      _mAdd('App Fee', d.appfeeNeeded, d.appfeeReceived, d.appfeeDue, null, d.appfeeNotes);
-      _mAdd("First Month's Rent", d.fmrNeeded, d.fmrReceived, d.fmrDue, d.fmrDelivered, d.fmrNotes);
-      _mAdd('Broker Fee', d.brokerNeeded, d.brokerReceived, d.brokerDue, null, d.brokerNotes);
-      _mAdd("Last Month's Rent", d.lmrNeeded, d.lmrReceived, d.lmrDue, d.lmrDelivered, d.lmrNotes);
-      _mAdd('Security Deposit', d.secdepNeeded, d.secdepReceived, d.secdepDue, d.secdepDelivered, d.secdepNotes);
-      _mAdd('Key Fee', d.keyfeeNeeded, d.keyfeeReceived, d.keyfeeDue, d.keyfeeDelivered, d.keyfeeNotes);
+      _mAdd('App Fee', d.appfeeNeeded, d.appfeeReceived, d.appfeeDue, null, d.appfeeNotes, 'appfee');
+      _mAdd("First Month's Rent", d.fmrNeeded, d.fmrReceived, d.fmrDue, d.fmrDelivered, d.fmrNotes, 'fmr');
+      _mAdd('Broker Fee', d.brokerNeeded, d.brokerReceived, d.brokerDue, null, d.brokerNotes, 'broker');
+      _mAdd("Last Month's Rent", d.lmrNeeded, d.lmrReceived, d.lmrDue, d.lmrDelivered, d.lmrNotes, 'lmr');
+      _mAdd('Security Deposit', d.secdepNeeded, d.secdepReceived, d.secdepDue, d.secdepDelivered, d.secdepNotes, 'secdep');
+      _mAdd('Key Fee', d.keyfeeNeeded, d.keyfeeReceived, d.keyfeeDue, d.keyfeeDelivered, d.keyfeeNotes, 'keyfee');
+      // v11.7: received but not delivered moves to its own "To deliver" row (same list as the
+      // Delivery Needed tab), and every finished item opens its detail pop-up on click.
+      const _dlvOpen = dlvToDeliverKeys(d);
+      const _ipill = (key, title, val, delivered, tip, gray) => {
+        const e = delivered === 'Yes' ? dlvLatest(d, key) : null;
+        const extra = delivered === 'Yes' ? 'delivered' + (e && e.date ? ' ' + _md(e.date) : '') : delivered === 'No' ? 'not delivered' : '';
+        const t = [tip, e ? 'Delivered ' + formatDate(e.date) + (e.notes ? ' · ' + e.notes : '') : ''].filter(Boolean).join(' · ');
+        return _pill(title, val, extra, delivered === 'No', t, gray).replace('<span class="deal-pill', `<span role="button" onclick="openDealItem('${d.id}','${key}')" class="deal-pill click`);
+      };
+      const _dlvRow = items => items.length ? `<div class="dlv-row"><span class="dlv-l">To deliver · ${items.length}</span>${items.map(x =>
+          `<span class="dlv-pill${isAdmin() ? ' btn-in' : ''}" role="button" onclick="openDealItem('${d.id}','${x.key}')"${x.tip ? ` title="${keysEsc(x.tip)}"` : ''}>${TRUCK_SVG}${x.title}${x.val ? ' · ' + x.val : ''}`
+          + (isAdmin() ? `<button onclick="event.stopPropagation();openMarkDelivered('${d.id}','${x.key}')">${CHECK_SVG}Mark delivered</button>` : '') + '</span>').join('')}`
+        + (isAdmin() && items.length > 1 ? `<button class="dlv-all" onclick="openMarkDelivered('${d.id}','${items.map(x => x.key).join(',')}')">Mark all delivered</button>` : '') + '</div>' : '';
       const _mOpen = _mItems.filter(x => x.r < x.n), _mDone = _mItems.filter(x => x.r >= x.n);
       const _mN = _mItems.reduce((s, x) => s + x.n, 0), _mR = _mItems.reduce((s, x) => s + x.r, 0);
       const _mPart = _mOpen.filter(x => x.r > 0).reduce((s, x) => s + x.n - x.r, 0);
@@ -5141,7 +5431,8 @@
         return _focus('', x.title, _usd0(x.n - x.r), 'left', _bar(x.n, x.r),
           `<div class="deal-focus-sub">${_usd0(x.r)} of ${_usd0(x.n)} received${x.due ? ` · <b class="t-owed">due ${_md(x.due)}</b>` : ''}${del ? ' · ' + del : ''}</div>`, _notes(x.notes));
       });
-      const _mPills = _mDone.map(x => _pill(x.title, _usd0(x.n), x.delivered === 'Yes' ? 'delivered' : x.delivered === 'No' ? 'not delivered' : '', x.delivered === 'No', _tip(x.due, x.notes)));
+      const _mDeliver = _mDone.filter(x => _dlvOpen.includes(x.key)).map(x => ({ key: x.key, title: x.title, val: _usd0(x.n), tip: _tip(x.due, x.notes) }));
+      const _mPills = _mDone.filter(x => !_dlvOpen.includes(x.key)).map(x => _ipill(x.key, x.title, _usd0(x.n), x.delivered, _tip(x.due, x.notes)));
       if (d.landlordCommissionRequired === 'Yes') {
         const lcN = parseFloat(d.landlordCommissionOwed || 0);
         if (d.invoicePaidDate) _mPills.push(_pill('Landlord Commission', lcN > 0 ? _usd0(lcN) : '', 'paid ' + _md(d.invoicePaidDate), false, d.invoiceNotes));
@@ -5154,16 +5445,16 @@
         }
       }
       const _mLeft = _mN - _mR;
-      const moneyHTML = (_mItems.length || _mCards.length || _mPills.length) ? (_mItems.length ? _strip('Money',
+      const moneyHTML = (_mItems.length || _mCards.length || _mPills.length || _mDeliver.length) ? (_mItems.length ? _strip('Money',
           _mLeft > 0 ? 't-owed' : 't-ok', _mLeft > 0 ? _usd0(_mLeft) : 'All paid', _mLeft > 0 ? 'still owed' : '',
           `${_usd0(_mR)} of ${_usd0(_mN)} from tenants · ${_mDone.length} of ${_mItems.length} item${_mItems.length === 1 ? '' : 's'} paid`,
           [[_mR, 'var(--success)'], [_mPart, '#e8a49d'], [_mNone, 'var(--danger)']],
           [['Received ' + _usd0(_mR), 'var(--success)']].concat(_mPart > 0 ? [['Part paid ' + _usd0(_mPart), '#e8a49d']] : [], _mNone > 0 ? [['Not started ' + _usd0(_mNone), 'var(--danger)']] : []))
         : '<div class="deal-sec-line"><div class="deal-sec">Money</div></div>')
-        + (_mCards.length ? `<div class="deal-focus-grid">${_mCards.join('')}</div>` : '') + _pillRow('Paid', _mPills, _mCards.length) : '';
+        + (_mCards.length ? `<div class="deal-focus-grid">${_mCards.join('')}</div>` : '') + _dlvRow(_mDeliver) + _pillRow('Paid', _mPills, _mCards.length && !_mDeliver.length) : '';
 
       // Paperwork: cosigner forms and the signed lease.
-      const _pCards = [], _pPills = [];
+      const _pCards = [], _pPills = [], _pDeliver = [];
       let _pTracked = 0, _pGot = 0;
       const ncfN = parseInt(d.ncfNeeded || 0), ncfR = Math.min(parseInt(d.ncfReceived || 0), ncfN);
       if (ncfN > 0) {
@@ -5175,7 +5466,8 @@
             `<div class="deal-focus-sub">${ncfR} of ${ncfN} received${d.ncfDue ? ` · <b class="t-owed">due ${_md(d.ncfDue)}</b>` : ''}${del ? ' · ' + del : ''}</div>`, ncfNotes));
         } else {
           _pGot++;
-          _pPills.push(_pill('Cosigner Forms', `${ncfN} of ${ncfN}`, d.ncfDelivered === 'Yes' ? 'delivered' : d.ncfDelivered === 'No' ? 'not delivered' : '', d.ncfDelivered === 'No', _tip(d.ncfDue, d.ncfNotes)));
+          if (_dlvOpen.includes('ncf')) _pDeliver.push({ key: 'ncf', title: 'Cosigner Forms', val: `${ncfN} of ${ncfN}`, tip: _tip(d.ncfDue, d.ncfNotes) });
+          else _pPills.push(_ipill('ncf', 'Cosigner Forms', `${ncfN} of ${ncfN}`, d.ncfDelivered, _tip(d.ncfDue, d.ncfNotes)));
         }
       }
       if (d.leaseReceived || d.leaseDelivered || d.leaseNotes) {
@@ -5185,17 +5477,18 @@
           _pCards.push(_focus('', 'Signed Lease', 'Needed', '', `<div class="deal-focus-sub">Not received yet${del ? ' · ' + del : ''}</div>`, _notes(d.leaseNotes)));
         } else if (d.leaseReceived === 'Yes') {
           _pTracked++; _pGot++;
-          _pPills.push(_pill('Signed Lease', 'received', d.leaseDelivered === 'Yes' ? 'delivered' : d.leaseDelivered === 'No' ? 'not delivered' : '', d.leaseDelivered === 'No', d.leaseNotes));
-        } else _pPills.push(_pill('Signed Lease', 'no status', '', false, d.leaseNotes, true));
+          if (_dlvOpen.includes('lease')) _pDeliver.push({ key: 'lease', title: 'Signed Lease', val: '', tip: d.leaseNotes || '' });
+          else _pPills.push(_ipill('lease', 'Signed Lease', 'received', d.leaseDelivered, d.leaseNotes));
+        } else _pPills.push(_ipill('lease', 'Signed Lease', 'no status', '', d.leaseNotes, true));
       }
       const _pLeft = _pTracked - _pGot;
-      const paperHTML = (_pCards.length || _pPills.length) ? (_pTracked ? _strip('Paperwork',
+      const paperHTML = (_pCards.length || _pPills.length || _pDeliver.length) ? (_pTracked ? _strip('Paperwork',
           _pLeft > 0 ? 't-owed' : 't-ok', _pLeft > 0 ? String(_pLeft) : 'All received', _pLeft > 0 ? 'still needed' : '',
           `${_pGot} of ${_pTracked} item${_pTracked === 1 ? '' : 's'} received`,
           [[_pGot, 'var(--success)'], [_pLeft, 'var(--danger)']],
           [['Received ' + _pGot, 'var(--success)']].concat(_pLeft > 0 ? [['Needed ' + _pLeft, 'var(--danger)']] : []))
         : '<div class="deal-sec-line"><div class="deal-sec">Paperwork</div></div>')
-        + (_pCards.length ? `<div class="deal-focus-grid">${_pCards.join('')}</div>` : '') + _pillRow('Received', _pPills, _pCards.length) : '';
+        + (_pCards.length ? `<div class="deal-focus-grid">${_pCards.join('')}</div>` : '') + _dlvRow(_pDeliver) + _pillRow('Received', _pPills, _pCards.length && !_pDeliver.length) : '';
       const _tabsBtn = (k, label, extra) => `<button class="deal-tab${k === 'deal' ? ' active' : ''}" data-tab="${k}" onclick="setDealTab('${k}')">${label}${extra || ''}</button>`;
 
       const _adm = isAdmin();
@@ -5313,6 +5606,7 @@
         <div class="deal-panel" data-panel="logs" style="display:none;">
           ${paymentsLogHTML}
           ${paperworkLogHTML}
+          ${deliveryLogHTML}
           ${checksLogHTML}
         </div>
         <div class="deal-panel" data-panel="files" style="display:none;">${filesHTML}</div>
@@ -5542,6 +5836,10 @@
         checks: editingDealId ? (db.deals.find(x => x.id === editingDealId) || {}).checks || [] : [],
         // Same trap again for v8.2 deal files — no form fields, so carry or lose them.
         files: editingDealId ? (db.deals.find(x => x.id === editingDealId) || {}).files || [] : [],
+        // v11.7: same trap for deliveries. Carried only when the old deal has the list, so a
+        // deal object never gains the key before the column exists (see DLV_ITEMS).
+        ...(editingDealId && Array.isArray((db.deals.find(x => x.id === editingDealId) || {}).deliveries)
+          ? { deliveries: db.deals.find(x => x.id === editingDealId).deliveries } : {}),
         appfeeNeeded: gv('df-appfee-needed'), appfeeReceived: gv('df-appfee-received'), appfeeDue: gv('df-appfee-due'), appfeeNotes: gv('df-appfee-notes'),
         fmrNeeded: gv('df-fmr-needed'), fmrReceived: gv('df-fmr-received'), fmrDue: gv('df-fmr-due'), fmrNotes: gv('df-fmr-notes'), fmrDelivered: gv('df-fmr-delivered'),
         brokerNeeded: gv('df-broker-needed'), brokerReceived: gv('df-broker-received'), brokerDue: gv('df-broker-due'), brokerNotes: gv('df-broker-notes'),
