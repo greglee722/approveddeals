@@ -2467,7 +2467,7 @@
   <div id="app" style="display:none;">
     <header id="header">
       <div class="logo">Approved<span>Deals</span> <span
-          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.7</span>
+          style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);font-family:var(--font-body);letter-spacing:0.5px;">v11.8</span>
       </div>
       <nav class="header-nav">
         <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
@@ -5836,6 +5836,9 @@
         checks: editingDealId ? (db.deals.find(x => x.id === editingDealId) || {}).checks || [] : [],
         // Same trap again for v8.2 deal files — no form fields, so carry or lose them.
         files: editingDealId ? (db.deals.find(x => x.id === editingDealId) || {}).files || [] : [],
+        // v11.8: same trap for reminders (column since v7.8, 02f). Without this, Edit Deal
+        // dropped them from the open page until a reload.
+        reminders: editingDealId ? (db.deals.find(x => x.id === editingDealId) || {}).reminders || [] : [],
         // v11.7: same trap for deliveries. Carried only when the old deal has the list, so a
         // deal object never gains the key before the column exists (see DLV_ITEMS).
         ...(editingDealId && Array.isArray((db.deals.find(x => x.id === editingDealId) || {}).deliveries)
